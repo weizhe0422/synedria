@@ -34,6 +34,10 @@ def skills(cfg):
 
 def simulate(cfg,i,info):
     s=cfg['steps'][i]
+    if info.get('output_language')=='en' and cfg['mode']!='team':
+        if i==len(cfg['steps'])-1:
+            return 'Conclusion: Offline demo (離線示範) only. No model ran.\nDisagreement: Keep alternative hypotheses.\nNext step: Check the evidence.'
+        return 'Offline demo. Check assumptions against the observed evidence.'
     if s['label']=='拆解':
         return json.dumps({p['who']:'提出一項可測試的假設與驗收條件' for p in cfg['steps'] if p['label']=='執行子任務'},ensure_ascii=False)
     if i==len(cfg['steps'])-1:

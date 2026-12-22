@@ -201,10 +201,16 @@ def compile_plan(mode,members=DEFAULT,host=None,reviewer=None,line=False):
         steps[-2]['task']+=' 你兼任執行者，必須揭露自評。'
     return dict(mode=mode,model='',steps=steps,roster=names,host=host,reviewer=reviewer,format=1)
 
+def local_guard(p):
+    if runtime.local_only and runtime.mode!='demo':
+        need(p['adapter']=='chat' and endpoint(p['endpoint']).hostname=='127.0.0.1',
+             'Local-only mode requires a Chat Completions endpoint on 127.0.0.1')
+
 def check_live(cfg,line=False):
     current=read()
     for s in cfg['steps']:
         p=validate(s['agent'])
+        local_guard(p)
         need(p['name']==s['who'] and current.get(p['name'])==p and p['enabled'] and (not line or p['line']),'成員設定已變動或停用，請核對原始設定')
         a=p['adapter']
         if runtime.mode=='demo':continue

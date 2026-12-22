@@ -8,7 +8,7 @@ def folder():return k.OUT/'vault'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def inspect(path):
     meta=json.loads((path/'manifest.json').read_text())
-    need(meta['schema']==5 and k.inspect_copy(path/'kairos.db')==meta['digest'],'快照核對失敗')
+    need(meta['schema'] in (5,6) and k.inspect_copy(path/'kairos.db')==meta['digest'],'快照核對失敗')
     people=roster.read(path/'agents')
     need(meta['agents']==sha(json.dumps(people,sort_keys=True).encode()),'成員設定已變動')
     return meta
@@ -24,10 +24,11 @@ def snapshot(auto=False):
             c.backup(target)
             ready(target)
             sig=k.verify(target)
+            version=target.execute("pragma user_version").fetchone()[0]
             counts=target.execute('select count(*) from meetings').fetchone()[0]
         people=roster.read()
         for n,v in people.items():(p/'agents'/(n+'.json')).write_text(e.dump(v))
-        meta=dict(schema=5,digest=sig,meetings=counts,created=int(time.time()),agents=sha(json.dumps(people,sort_keys=True).encode()))
+        meta=dict(schema=version,digest=sig,meetings=counts,created=int(time.time()),agents=sha(json.dumps(people,sort_keys=True).encode()))
         (p/'manifest.json').write_text(e.dump(meta))
         inspect(p)
         dest=out/(('auto-' if auto else 'manual-')+str(time.time_ns()))

@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const btn=(cmd,label,cl='')=>'<button type="button" class="'+cl+'" data-cmd="'+esc(cmd)+'">'+esc(label)+'</button>';
 const tag=(s,w=false)=>'<span class="tag '+(w?'warm':'')+'">'+esc(s)+'</span>';
 const field=(key,l,v='')=>'<label for="'+key+'">'+l+'</label><input id="'+key+'" value="'+esc(v)+'">';
-const pages=['工作台','成員管理','會議紀錄','專案記憶','備份','決策簿'];
+const pages=['工作台','成員管理','會議紀錄','專案記憶','備份','決策簿','事故案件'];
 function notify(s){clearTimeout(timer);if(modal.open){$('#err').textContent=s;return}$('output').textContent=s;$('output').hidden=false;timer=setTimeout(()=>$('output').hidden=true,5000)}
 function popup(title,body){modal.scrollTop=0;modal.innerHTML='<div class="row"><h2>'+esc(title)+'</h2>'+btn('close','關閉')+'</div>'+body+'<p id="err" class="error"></p>';if(!modal.open)modal.showModal()}
 async function api(op,args={}){let resp=await fetch('/api',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({op,...args})});const r=await resp.json();if(!resp.ok)throw Error(r.error||'操作失敗');return r}
@@ -13,17 +13,18 @@ $('#signin').onsubmit=async ev=>{ev.preventDefault();token=$('form input').value
 $('#exit').onclick=()=>location.reload();
 const chosen=()=>all('.seat:checked').map(a=>a.value);
 function jobs(){return data.jobs.slice(0,8).map(j=>'<button class="job" data-cmd="job:'+esc(j.id)+'"><span class="row"><small>'+esc(j.num)+(j.environment?.mode==='demo'?'　示範':'')+'</small>'+tag(j.status,j.state!=='done')+'</span><span class="cut">'+esc(j.topic.split('\n')[0])+'</span></button>').join('')||'<div class="empty"><img src="/synedria.svg" alt="Nyx"><small>NYX　/　議會夜梟</small>尚無任務。確認第一場會議後，這裡會顯示進度。</div>'}
-function dashboard(){return '<div class="banner"><div><small>執行環境</small><div class="number">'+(data.environment.mode==='demo'?'示範模式 · 不呼叫模型':data.live?'正式模式 · 確認後可能計費':'預演 · 不呼叫模型')+'</div></div>'+[['可選成員',data.agents.filter(a=>a.line&&a.enabled).length],['歷史會議',data.meetings.length],['排隊或執行',data.jobs.filter(j=>['queued','calling'].includes(j.state)).length]].map(([l,n])=>'<div><small>'+l+'</small><div class="number"><strong>'+n+'</strong></div></div>').join('')+'</div><div class="split"><section><h2>新增會議</h2><div class="presets">'+data.templates.map((t,i)=>btn('template:'+i,t.name)).join('')+'</div><label>議題</label><textarea id="topic" maxlength="400" placeholder="輸入問題、已知條件與希望取得的結果"></textarea><label>討論方式</label><select id="mode">'+['快議','圓桌','盲評','辯論','分工'].map(x=>'<option>'+x+'</option>').join('')+'</select><p id="modehint"></p><label>參與成員 · 按勾選順序排席</label><div id="seats">'+data.agents.filter(a=>a.enabled&&a.line).map(a=>'<label class="chip"><input type="checkbox" class="seat" value="'+esc(a.name)+'" '+((data.preferences.seats||['Claude','Codex','Gemini','Grok']).includes(a.name)?'checked':'')+'>'+esc(a.name)+'</label>').join('')+'</div><p id="order"></p><div class="actions">'+btn('auto','推薦快議成員')+btn('preview','預覽會議','primary')+'</div><p id="why"></p></section><section><div class="row"><h2>議會動態</h2>'+btn('refresh','更新')+'</div><div id="jobs">'+jobs()+'</div></section></div>'}
+function dashboard(){return '<div class="banner"><div><small>執行環境</small><div class="number">'+(data.environment.mode==='demo'?'示範模式 · 不呼叫模型':data.live?'正式模式 · 確認後可能計費':'預演 · 不呼叫模型')+'</div></div>'+[['可選成員',data.agents.filter(a=>a.line&&a.enabled).length],['歷史會議',data.meetings.length],['排隊或執行',data.jobs.filter(j=>['queued','calling'].includes(j.state)).length]].map(([l,n])=>'<div><small>'+l+'</small><div class="number"><strong>'+n+'</strong></div></div>').join('')+'</div><div class="split"><section><h2>新增會議</h2><div class="presets">'+data.templates.map((t,i)=>btn('template:'+i,t.name)).join('')+'</div><label>議題</label><textarea id="topic" placeholder="輸入問題、已知條件與希望取得的結果"></textarea><small>最多 8,000 字。請先移除敏感資料。</small><p id="parentInfo"></p><label>模型輸出語言</label><select id="language"><option value="auto">依原題自動判斷</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select><label>核准記憶額度</label><select id="budget"><option value="standard">標準 · 5 筆 / 1,200 字</option><option value="none">不帶記憶</option><option value="expanded">擴充 · 12 筆 / 7,200 字（可能增加費用）</option></select><label>討論方式</label><select id="mode">'+['快議','圓桌','盲評','辯論','分工'].map(x=>'<option>'+x+'</option>').join('')+'</select><p id="modehint"></p><label>參與成員 · 按勾選順序排席</label><div id="seats">'+data.agents.filter(a=>a.enabled&&a.line).map(a=>'<label class="chip"><input type="checkbox" class="seat" value="'+esc(a.name)+'" '+((data.preferences.seats||['Claude','Codex','Gemini','Grok']).includes(a.name)?'checked':'')+'>'+esc(a.name)+'</label>').join('')+'</div><p id="order"></p><div class="actions">'+btn('auto','推薦快議成員')+btn('preview','預覽會議','primary')+'</div><p id="why"></p></section><section><div class="row"><h2>議會動態</h2>'+btn('refresh','更新')+'</div><div id="jobs">'+jobs()+'</div></section></div>'}
 let order=[];
 function showorder(){let m=$('#mode').value;$('#modehint').textContent=({快議:'各自提案，首席總結',圓桌:'具名交叉評論，首席總結',盲評:'至少三個不同後端，排除自評',辯論:'四席依序為正方、反方、查核、裁決',分工:'首席拆解及整合，末席驗收'})[m];$('#order').textContent=order.join(' → ')}
 function agents(){return '<div class="row"><p>管理角色、行為與開會權限。</p>'+btn('new','新增成員','primary')+'</div><div class="grid">'+data.agents.map((a,i)=>'<article><div class="row"><span class="avatar">'+esc(a.name.slice(0,2).toUpperCase())+'</span>'+tag(a.enabled?(a.line?'可開會':'僅 CLI'):'停用',!a.enabled)+'</div><h2>'+esc(a.name)+'</h2><b>'+esc(a.role)+'</b><p>'+esc(a.personality)+'</p><div class="sub"><small>'+esc(a.adapter+' '+a.model)+'</small><div class="actions">'+btn('edit:'+i,'編輯')+btn('clone:'+i,'建立分身')+'</div></div></article>').join('')+'</div>'}
 function history(){return '<section><input id="search" placeholder="用議題或會議 ID 搜尋">'+data.meetings.map(a=>'<button class="job" data-cmd="read:'+esc(a.id)+'"><small>'+esc(a.ts)+' UTC　'+a.count+' 則　'+esc(a.id)+'</small><span class="cut">'+esc(a.title)+'</span></button>').join('')+'</section>'}
 function memories(){return '<section class="lookup"><h2>知識檢索</h2><div><input id="query" placeholder="搜尋核准記憶與文件段落">'+btn('lookup','搜尋')+'</div><div id="hits"></div></section><div class="row"><p>核准前請核對來源及目前生效的版本。</p>'+btn('add','新增候選','primary')+'</div><div class="grid">'+data.memories.map((a,i)=>'<article><div class="row"><b>M'+a.id+'</b>'+tag(({approved:'核准',candidate:'候選',revoked:'已撤銷',rejected:'已拒絕'})[a.status],a.status!='approved')+'</div><small>'+esc(a.key)+'</small><pre>'+esc(a.body)+'</pre><p>'+esc(a.origin)+' · 來源 '+(a.ref??'本人')+' · 版本 '+a.version+(a.until?' · 到期 '+esc(a.until):'')+'</p><div class="actions">'+(a.status==='candidate'?(a.key.startsWith('draft.')?'請先在 CLI 正式命名':(a.version===a.expected?btn('approve:'+i,'核准'):btn('rebase:'+i,'重新綁定')))+btn('reject:'+i,'拒絕'):a.status==='approved'?btn('revoke:'+i,'撤銷'):'')+'</div></article>').join('')+'</div>'}
 function backups(){return '<section><h2>本機還原點</h2><p>服務每兩分鐘檢查一次，距上次快照滿一小時且佇列空閒時備份。保留最近 48 份自動備份，手動備份另存。請另外保存一份離機副本。</p>'+btn('backup','立即備份','primary')+data.backups.map(b=>'<div class="sub">'+esc(new Date(b.ts*1000).toLocaleString())+'<br><code>'+esc(b.name)+'</code></div>').join('')+'</section>'}
-async function render(){data=await api('state');document.body.classList.add('signed');$('#exit').hidden=false;$('nav').innerHTML=pages.map((p,i)=>btn('tab:'+i,p,i===tab?'on':'').replace('>'+p,'>'+icon(i)+p)).join('');el.innerHTML='<small>'+esc(data.preferences.assistant||'Synedria')+'　 /　 '+esc(data.project)+'　 /　 私人工作區</small><h1>'+pages[tab]+'</h1>'+[dashboard,agents,history,memories,backups,ledger][tab]();if(!tab){order=chosen();if(data.preferences.seats){order=data.preferences.seats.filter(x=>order.includes(x));$('#mode').value=data.preferences.discussion||'快議'}showorder();$('#mode').onchange=showorder;all('.seat').forEach(a=>a.onchange=()=>{order=order.filter(x=>x!==a.value);if(a.checked)order.push(a.value);showorder()})}if(tab===2)$('#search').oninput=()=>all('.job').forEach(n=>n.hidden=!n.textContent.toLowerCase().includes($('#search').value.toLowerCase()))}
+async function render(){data=await api('state');document.body.classList.add('signed');$('#exit').hidden=false;$('nav').innerHTML=pages.map((p,i)=>btn('tab:'+i,p,i===tab?'on':'').replace('>'+p,'>'+icon(i)+p)).join('');el.innerHTML='<small>'+esc(data.preferences.assistant||'Synedria')+'　 /　 '+esc(data.project)+'　 /　 私人工作區</small><h1>'+pages[tab]+'</h1>'+[dashboard,agents,history,memories,backups,ledger,caseIndex][tab]();if(!tab){order=chosen();if(data.preferences.seats){order=data.preferences.seats.filter(x=>order.includes(x));$('#mode').value=data.preferences.discussion||'快議'}showorder();$('#mode').onchange=showorder;all('.seat').forEach(a=>a.onchange=()=>{order=order.filter(x=>x!==a.value);if(a.checked)order.push(a.value);showorder()})}if(tab===6&&data.schema===6)await loadCases();if(tab===2)$('#search').oninput=()=>all('.job').forEach(n=>n.hidden=!n.textContent.toLowerCase().includes($('#search').value.toLowerCase()))}
 let editing=null,source=null;
-async function command(text){const r=await api('command',{text});if(!r)return;const opts=r.quickReply?.items||[];popup('會議確認', (r.text.match(/^已受理 ([0-9a-f]{16})/)?btn('watch:'+r.text.split(' ')[1].slice(0,16),'進入即時議會','primary'):'')+'<pre>'+esc(r.text)+'</pre><div class="actions">'+opts.map(o=>btn('cmd:'+o.action.data.slice(4),o.action.label)).join('')+'</div>')}
+async function command(text,options={}){const r=await api('command',{text,...options});if(!r)return;const opts=r.quickReply?.items||[];popup('會議確認', (r.text.match(/^已受理 ([0-9a-f]{16})/)?btn('watch:'+r.text.split(' ')[1].slice(0,16),'進入即時議會','primary'):'')+'<pre>'+esc(r.text)+'</pre><div class="actions">'+opts.map(o=>btn('cmd:'+o.action.data.slice(4),o.action.label)).join('')+'</div>')}
 async function action(op,id){
+ if(op.startsWith('case'))return caseAction(op,id);
  if(op==='watch')return watch(id);
  if(op==='decide')return decide(id);
  if(op==='saveDecision'){
@@ -32,9 +33,12 @@ async function action(op,id){
    modal.close();tab=5;await render();return notify('已送審，核准後才能帶入會議')
  }
  if(op==='follow'){
-   const r=await api('panel',{id});
    modal.close();tab=0;await render();
-   $('#topic').value=('請檢驗前場結論並指出反例。前場 '+id+' 原題節錄：'+r.topic.slice(0,100)+'\n結論節錄：'+(r.turns[r.turns.length-1]?.[1]||'').slice(0,210)).slice(0,400);
+   $('#topic').dataset.parent=id;
+   $('#topic').value='請檢驗前場結論並指出反例。';
+   $('#parentInfo').textContent='另議 '+id+' · 預覽會附上完整原題與前場摘要，請確認新成員可接收。';
+   $('#parentInfo').appendChild(document.createElement('button')).textContent='解除關聯';
+   $('#parentInfo button').onclick=()=>{delete $('#topic').dataset.parent;$('#parentInfo').textContent=''};
    $('#topic').focus();return notify('請檢閱節錄，可改選成員後另開新場')
  }
  if(op==='close')return modal.close();
@@ -50,7 +54,7 @@ async function action(op,id){
  }
  if(op==='lookup'){const r=await api('search',{query:$('#query').value});$('#hits').innerHTML=r.map(m=>'<div class="sub"><b>M'+m.id+' · '+esc(m.key)+'</b><pre>'+esc(m.content)+'</pre></div>').join('')||'沒有符合的核准內容';return}
  if(op==='auto'){const rows=await api('choose',{topic:$('#topic').value,limit:5});order=rows.map(x=>x.name);all('.seat').forEach(a=>a.checked=order.includes(a.value));$('#mode').value='快議';showorder();$('#why').textContent=rows.map(x=>x.name+' · '+x.why).join(' / ');return}
- if(op==='preview'){if(!$('#topic').value.trim()||order.length<2)throw Error('請填議題並選擇至少兩席');return command($('#mode').value+' @'+order.join(',')+' '+$('#topic').value.trim())}
+ if(op==='preview'){if(!$('#topic').value.trim()||order.length<2)throw Error('請填議題並選擇至少兩席');return command($('#mode').value+' @'+order.join(',')+' '+$('#topic').value.trim(),{parent:$('#topic').dataset.parent,language:$('#language').value,memory_budget:$('#budget').value})}
  if(op==='cmd'){await command(id);await render();return}
  if(op==='job'){let j=data.jobs.find(x=>x.id===id);if(['queued','calling'].includes(j.state))return watch(id);const audit=j.state==='done'?await api('audit',{id}):null;return popup(j.num+' · '+j.status,'<p>'+esc(j.environment?.mode==='demo'?'模擬結果 · 未呼叫模型':'')+'</p><pre>'+esc(j.topic)+'</pre><small>'+esc(id)+'</small><p>結構檢查，無外部事實查核</p>'+Object.entries(j.checks).map(([key,v])=>'<p>'+(v?'✓ ':'待查 ')+esc(key)+'</p>').join('')+(audit?.metrics?.length?'<table><tr><th>成員</th><th>耗時</th><th>字元</th><th>嘗試</th></tr>'+audit.metrics.map(m=>'<tr><td>'+esc(m.who)+'</td><td>'+(m.elapsed_ms/1000).toFixed(2)+' s</td><td>'+esc(m.chars)+'</td><td>'+esc(m.attempts)+'</td></tr>').join('')+'</table>':'')+(audit?.evidence||[]).map(x=>'<p>'+esc('M'+x.id+' · '+(x.matched?'原文吻合':'引文待查')+' · '+x.quote)+'</p>').join('')+(j.state==='done'?btn('read:'+id,'開啟發言')+btn('watch:'+id,'議會回放')+btn('decide:'+id,'記錄決策','primary')+btn('cmd:延續 '+id,'延續')+btn('cmd:轉辯論 '+id,'轉辯論'):''))}
  if(op==='read'){let rows=await api('read',{id});popup('會議 '+id,rows.map((r,i)=>'<details '+(i===rows.length-1?'open':'')+'><summary>'+esc(r.who)+' · '+esc(r.time)+' UTC</summary><div class="doc">'+markdown(r.text)+'</div>'+(r.who!=='User'&&r.published?btn('extract:'+i,'摘錄為候選'):'')+'</details>').join(''));source=rows;return}
@@ -67,7 +71,7 @@ async function action(op,id){
 }
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-cmd]');if(!b)return;b.disabled=true;let [op,...args]=b.dataset.cmd.split(':');try{await action(op,args.join(':'))}catch(e){notify(e.message)}finally{b.disabled=false}})
 function icon(i){
- const d=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2 M13 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M16 4q6 3 0 6 M17 13q5 1 4 7','M3 4v6h6 M3 10a9 9 0 1 1 1 7 M12 7v6l4 2','M5 3h14v18l-7-5-7 5z','M3 6a9 3 0 1 0 18 0a9 3 0 1 0-18 0 M3 6v12a9 3 0 0 0 18 0V6 M3 12a9 3 0 0 0 18 0','M4 3h16v18H4z M7 8h10 M7 13l3 3 6-6'][i];
+ const d=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2 M13 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M16 4q6 3 0 6 M17 13q5 1 4 7','M3 4v6h6 M3 10a9 9 0 1 1 1 7 M12 7v6l4 2','M5 3h14v18l-7-5-7 5z','M3 6a9 3 0 1 0 18 0a9 3 0 1 0-18 0 M3 6v12a9 3 0 0 0 18 0V6 M3 12a9 3 0 0 0 18 0','M4 3h16v18H4z M7 8h10 M7 13l3 3 6-6','M3 5h7l2 3h9v12H3z M7 12h10 M7 16h7'][i];
  return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+d+'"/></svg>'
 }
 function markdown(raw){
@@ -152,7 +156,7 @@ async function watch(id){
     const key=[can,paused,r.state,r.blind].join('/');
     if(key!==previous){
      const keep=$('#extra')?.value||'';
-     $('#controls').innerHTML=can?'<button id="toggle">'+(paused?'繼續議會':'下一席前暫停')+'</button>'+(r.blind?'':'<input id="extra" maxlength="400" placeholder="補充資料或指定後續成員回應"><button id="sendNote">確認補充</button>'):r.state==='done'?btn('decide:'+id,'記錄決策','primary')+btn('follow:'+id,'邀請其他成員另議')+btn('read:'+id,'完整發言'):'';
+     $('#controls').innerHTML=can?'<button id="toggle">'+(paused?'繼續議會':'下一席前暫停')+'</button>'+(r.blind?'':'<input id="extra" maxlength="1200" placeholder="補充資料或指定後續成員回應"><button id="sendNote">確認補充</button>'):r.state==='done'?btn('decide:'+id,'記錄決策','primary')+btn('follow:'+id,'邀請其他成員另議')+btn('read:'+id,'完整發言'):'';
      if($('#toggle'))$('#toggle').onclick=()=>change(paused?'resume':'pause');
      if($('#extra')){$('#extra').value=keep;$('#sendNote').onclick=()=>change('note')}
      previous=key
@@ -165,4 +169,95 @@ async function watch(id){
    if(current()&&call===cycle)setTimeout(tick,950)
  }
  await tick()
+}
+
+const caseLabels={case:'建立案件',evidence:'證據',hypothesis:'假設',decision:'鎖定決策',outcome:'結果',reuse:'舊案回饋',meeting:'議會',prediction:'預測',assumption:'前提',refutation:'推翻條件',dissent:'異議'};
+const caseApi=(kind,fields={})=>api('case',{kind,...fields});
+const caseBox=(id,title)=>'<label for="'+id+'">'+title+'</label><textarea id="'+id+'" maxlength="8000"></textarea>';
+function caseIndex(){
+ if(data.schema!==6)return '<section><h2>啟用案件簿</h2><p>先排空任務，停止服務並備份。執行以下指令後重新啟動。</p><pre>./synedria upgrade-cases</pre></section>';
+ return '<div class="split"><section><h2>建立案件</h2><p>貼上已去識別的現象或紀錄。第一行用作標題，儲存後只能追加更正。</p>'+attachment()+caseBox('caseText','第一份證據')+btn('caseNew','儲存到本機','primary')+'</section><section><h2>案件簿</h2><div id="caseList"></div></section></div>';
+}
+async function loadCases(){
+ const rows=await caseApi('list');
+ if($('#caseList'))$('#caseList').innerHTML=rows.map(r=>'<button class="job" data-cmd="caseOpen:'+esc(r.id)+'"><small>'+esc(r.id)+' · '+r.rev+' 筆</small><span class="cut">'+esc(r.title)+'</span></button>').join('')||'尚無案件';
+}
+let currentCase;
+function attachment(id="caseFile"){
+ return '<label>選用文字附件（UTF-8，最多 8,000 字）</label><input id="'+id+'" type="file" accept=".txt,.log,.sql,.plan,.csv,.md,.json"><small>匯入後請先檢閱。只保存檔名與整理後的文字，雜湊以儲存內容為準。</small>';
+}
+document.addEventListener('change',async ev=>{
+ if(!['caseFile','moreFile'].includes(ev.target.id))return;
+ const file=ev.target.files[0],box=modal.open?$('#text'):$('#caseText');
+ if(!file||!box)return;
+ try{
+   if(file.size>32000)throw Error('請先擷取需要的段落');
+   const body=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+   if(!body.trim()||body.includes('\0')||Array.from(body).length>8000)throw Error('請提供 1 到 8,000 字的純文字檔');
+   if(box.value.trim()&&!confirm('以附件文字取代目前輸入？')){ev.target.value='';return}
+   box.value=body
+ }catch(e){ev.target.value='';notify(e.message)}
+});
+async function openCase(id){
+ const rows=await caseApi('read',{id});
+ if(!rows.length)throw Error('找不到案件');
+ currentCase={id,rev:rows.at(-1).rev,rows};
+ const timeline=rows.slice(1).reverse().map(r=>'<div class="sub"><small>#'+r.rev+'　'+caseLabels[r.kind]+'　'+esc(r.time)+'</small>'+
+ (r.filename?'<p>'+esc(r.filename)+'</p>':'')+
+ (r.sha256?'<details><summary>內容 SHA-256</summary><code>'+esc(r.sha256)+'</code></details>':'')+
+ (r.cutoff?'<p>重演至 '+esc(r.cutoff)+' · #'+esc(r.evidence.join(', #'))+'</p>':'')+
+ (r.retired?.length?'<p>本版移除 '+esc(r.retired.join(', '))+'</p>':'')+
+ (r.known?'<p>發生 '+esc(r.occurred||'未知')+'　得知 '+esc(r.known)+'</p>':'')+
+ (r.supersedes?'<p>取代決策 #'+r.supersedes+'</p>':'')+
+ (r.verdict?'<p>'+esc(r.target||'全案')+' · '+esc(r.verdict)+' · 依據 #'+r.evidence+'</p>':'')+
+ '<pre>'+esc(r.text)+'</pre>'+(r.test?'<p>驗證方式　'+esc(r.test)+'</p>':'')+(r.lesson?'<p>經驗　'+esc(r.lesson)+'</p>':'')+
+ (r.items||[]).map(i=>'<p>'+esc(i.id)+' · '+caseLabels[i.kind]+'　'+esc(i.text)+'</p>').join('')+
+ (r.kind==='meeting'?btn('read:'+r.text,'查看發言'):r.kind==='evidence'?btn('caseMeet:'+r.rev,'用這份證據盲評'):'')+'</div>').join('');
+ popup(rows[0].title,'<small>'+esc(id)+' · 查閱回饋 '+rows.filter(r=>r.kind==='reuse').length+' 次</small><div class="actions">'+btn('caseReplay','依時間重演','primary')+['evidence','hypothesis','decision','outcome','reuse'].map(k=>btn('caseForm:'+k,caseLabels[k])).join('')+'</div>'+timeline);
+}
+async function caseAction(op,id){
+ if(op==='caseNew'){
+   const r=await caseApi('new',{text:$('#caseText').value,filename:$('#caseFile').files[0]?.name});
+   $('#caseText').value='';$('#caseFile').value='';await loadCases();return openCase(r.id)
+ }
+ if(op==='caseOpen')return openCase(id);
+ const {id:cid,rev,rows}=currentCase;
+ if(op==='caseReplay'){
+   return popup('依時間重演',field('cutoff','截止時間（含時區）',rows[1].time)+'<p>只讀取當時已收錄且已得知的證據。排除決策、歷史記憶與回填結果。預覽不會呼叫模型。</p>'+btn('caseCheck','檢視證據','primary')+btn('caseOpen:'+cid,'返回'))
+ }
+ if(op==='caseCheck'){
+   currentCase.snap=await caseApi('replay',{id:cid,rev,cutoff:$('#cutoff').value});
+   return caseAction('caseMeet','replay')
+ }
+ if(op==='caseMeet'){
+   const choices=data.agents.filter(a=>a.enabled&&a.line&&(data.environment.mode==='demo'||a.adapter==='chat'));
+   return popup('案件盲評',(id==='replay'?'<pre>'+esc(currentCase.snap.text)+'</pre>':'')+'<p>選三到五個不同後端。首輪不提供歷史記憶與角色，交叉評論才輪派角度。正式執行限地端模式。</p>'+choices.map(a=>'<label><input type="checkbox" class="caseSeat" value="'+esc(a.name)+'"> '+esc(a.name)+'</label>').join('')+(id==='replay'?'': '<label><input type="checkbox" id="caseMemo"> 互評開始時帶入相關核准記憶</label>')+btn('casePreview:'+id,'預覽資料與呼叫次數','primary'))
+ }
+ if(op==='casePreview'){
+   const seats=all('.caseSeat:checked').map(a=>a.value);
+   if(seats.length<3||seats.length>5)throw Error('請選三到五席');
+   if(id==='replay')return command('盲評 @'+seats.join(',')+' '+currentCase.snap.text,{incident:{id:cid,rev,cutoff:currentCase.snap.cutoff},memory_budget:'none'});
+   return command('盲評 @'+seats.join(',')+' '+rows.find(r=>r.rev===+id).text,{incident:{id:cid,rev,evidence:+id},memory_budget:$('#caseMemo').checked?'standard':'none'})
+ }
+ if(op==='caseForm'){
+   let body=id==='reuse'?'':caseBox('text','內容');
+   if(id==='evidence')body+=attachment('moreFile')+field('occurred','發生時間（選填，含時區）')+field('known','得知時間（預設現在，如 2026-12-22T14:00+08:00）');
+   if(id==='hypothesis')body+=caseBox('test','可以推翻它的測試');
+   if(id==='decision')body+='<p>未變條目沿用編號，改寫會產生新編號。每行一項。</p>'+['assumption','prediction','dissent','refutation'].map(k=>caseBox(k,caseLabels[k])).join('')+'<label><input id="confirmCase" type="checkbox"> 確認鎖定，舊版仍保留。本動作不核准共享記憶。</label>';
+   if(id==='outcome')body+='<label>回填對象</label><select id="target"><option value="">全案</option>'+rows.flatMap(r=>r.kind==='hypothesis'?[{id:'H'+r.rev,text:r.text}]:(r.items||[])).filter((i,n,a)=>a.findIndex(j=>j.id===i.id)===n).map(i=>'<option value="'+esc(i.id)+'">'+esc(i.id+' '+i.text.slice(0,48))+'</option>').join('')+'</select><label>判定</label><select id="verdict"><option>無法判定</option><option>成立</option><option>排除</option></select><label>依據</label><select id="evidence">'+rows.filter(r=>r.kind==='evidence').reverse().map(r=>'<option value="'+r.rev+'">#'+r.rev+' '+esc(r.text.slice(0,48))+'</option>').join('')+'</select>'+caseBox('lesson','經驗（選填）');
+   if(id==='reuse')body+='<label>翻出這個案例後，有改變做法嗎？</label><select id="answer"><option>不確定</option><option>有</option><option>沒有</option></select>';
+   popup(caseLabels[id],body+btn('caseSave:'+id,'追加紀錄','primary')+btn('caseOpen:'+cid,'返回'));
+   if(id==='decision'){
+     const old=rows.slice().reverse().find(r=>r.kind==='decision');
+     if(old){$('#text').value=old.text;for(const i of old.items)$('#'+i.kind).value+=i.text+'\n'}
+   }
+   return
+ }
+ if(op==='caseSave'){
+   const fields=Object.fromEntries(all('dialog textarea, dialog select, dialog input:not([type=checkbox]):not([type=file])').map(n=>[n.id,n.value]));
+   if(id==='evidence')fields.filename=$('#moreFile').files[0]?.name;
+   if(fields.evidence)fields.evidence=Number(fields.evidence);
+   await caseApi(id,{...fields,id:cid,rev,confirm:!!$('#confirmCase')?.checked});
+   await loadCases();return openCase(cid)
+ }
 }

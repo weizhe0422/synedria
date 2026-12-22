@@ -29,10 +29,11 @@ def event(c,uid,x,live):
         cmd=x['message']['text']
     else:return
     if not x.get('webhookEventId') or not x.get('replyToken'):return
-    if len(cmd)>600:return e.message('指令過長，議題請限 400 字。')
+    if len(cmd)>1500:return e.message('指令過長，議題請限 1200 字。')
     try:return e.handle(c,uid,x['webhookEventId'],cmd,live)
     except ValueError as err:
         if str(err)=='身分未綁定或已撤銷':return
+        if '預覽過長' in str(err) or '議題限' in str(err):return e.message(str(err))
         return e.message('未執行，請核對「成員」、議題與記憶。盲評至少三個不同後端，每場上限 12 次。')
 def server(secret,uid,q,live,port=8787):
     class Handler(BaseHTTPRequestHandler):

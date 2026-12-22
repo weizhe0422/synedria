@@ -28,6 +28,15 @@ jobs:
         with:
           persist-credentials: false
       - run: docker compose up --build -d
-      - run: curl -fsS --retry 12 --retry-connrefused http://127.0.0.1:8891/ | grep Synedria
+      - name: Wait for Studio readiness
+        run: |
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 3 http://127.0.0.1:8891/ -o /tmp/studio.html && grep -q Synedria /tmp/studio.html; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker compose logs studio
+          exit 1
       - if: always()
-        run: docker compose down -v
+        run: docker compose down --timeout 10 -v

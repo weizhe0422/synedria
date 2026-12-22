@@ -1,2 +1,2 @@
-5a7a0f9b130d78e3dac8ad75feabbfa66c29f17bbeba74fd55642a8eed8b0da7  install.sh
-9a0ccb1e1d8fbd6d8c5e793299b518be8a5f3c4aa93085bbefdcb786911c5a52  Synedria-2.1.0.zip
+6771c28662c7b7e3b70def7b443a6d4d366d8980da8a9322eaf58a830b31b8de  install.sh
+df19ee5b2d87b2ffcbb17430337f5eb90c6e92ff1085052cc9fd4a5458199ab4  Synedria-2.2.0.zip

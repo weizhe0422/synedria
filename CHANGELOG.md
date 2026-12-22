@@ -1,3 +1,19 @@
+# 2.2.0 · Incident Council
+
+- Optional Schema 6 incident journal with verified migration, linked meetings, hypotheses and per-item outcomes.
+- Evidence replay checks both knowledge and capture times. Reviewers see no project memory during replay.
+- Import UTF-8 excerpts and inspect their saved content hashes. Carry unchanged items forward and preserve retired IDs.
+- Local-only incident sessions, independent first proposals and rotating peer review. Scripted demo available.
+- Stop the service and run `synedria upgrade-cases` once. Keep the verified recovery point.
+
+# 2.1.1 · Incident pilot
+
+- Longer drafts, optional English responses, explicit memory budgets and owner-checked Studio follow-ups. See docs/COUNCIL.md.
+- Optional local-only Studio provider guard. No SQLite migration. Finish or cancel existing jobs before upgrading because runtime snapshots are versioned.
+- Offline five-case grading kit in docs/INCIDENT-PILOT.md. No real performance claims.
+- Canonical install address in README and web sources. The published docs snapshot stays pinned until a separate deployment. Build from a committed checkout with `python3 scripts/build_site.py ../site`.
+- docs/DECISION-v2.2.md is a proposal and does not enable structured incident records.
+
 # 2.1.0 · Your Private AI Council
 
 - Live turn updates, optional chat streaming, pauses and confirmed owner notes.

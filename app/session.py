@@ -47,7 +47,7 @@ def control(c, project, owner, x):
         if action == 'note':
             text = x['text'].strip()
             need(data['cfg'].get('style')!='blind', '盲評禁止中途補充')
-            need(0 < len(text) <= 400 and text == k.clean(text), '請輸入 1–400 字')
+            need(0 < len(text) <= 1200 and text == k.clean(text), '請輸入 1–1200 字')
             notes = live.setdefault('notes', [])
             need(len(notes)<5, '每場最多五次補充')
             need(x.get('share') is True, '請確認分享給後續席位')

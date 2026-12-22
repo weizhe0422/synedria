@@ -8,8 +8,8 @@ out.mkdir(parents=True,exist_ok=True)
 def git(*args):
     return subprocess.check_output(['git',*args],cwd=root)
 
-archive=git('archive','--format=zip','--prefix=synedria/','HEAD')
-(out/'Synedria-2.1.0.zip').write_bytes(archive)
+archive=git('archive','--format=zip','--prefix=synedria/','HEAD','.',':(exclude)docs/*.zip',':(exclude)docs/*.txt',':(exclude)docs/*.html',':(exclude)docs/*.js',':(exclude)docs/*.svg',':(exclude)docs/style.css',':(exclude)docs/install.sh',':(exclude)docs/.nojekyll')
+(out/'Synedria-2.2.0.zip').write_bytes(archive)
 with zipfile.ZipFile(io.BytesIO(archive)) as src:
     def read(path):
         return src.read('synedria/'+path)
@@ -25,10 +25,10 @@ with zipfile.ZipFile(io.BytesIO(archive)) as src:
                 (out/Path(path).name).write_bytes(read(path))
     payload=runtime.getvalue()
     program=read('scripts/bootstrap.py.in').decode().replace('@DIGEST@',hashlib.sha256(payload).hexdigest()).replace('@PAYLOAD@',textwrap.fill(base64.b64encode(payload).decode(),width=88,break_on_hyphens=False))
-    for name in ('SECURITY.md','LICENSE','NOTICE','docs/INSTALL.zh-TW.md','docs/API.md','docs/COUNCIL.md'):
+    for name in ('SECURITY.md','LICENSE','NOTICE','docs/INSTALL.zh-TW.md','docs/API.md','docs/COUNCIL.md','docs/INCIDENT.md','docs/INCIDENT-PILOT.md'):
         (out/(Path(name).name+'.txt')).write_bytes(read(name))
     (out/'install.sh').write_text("""#!/bin/sh
-# Synedria 2.1.0 · macOS / Linux · Python 3.11+
+# Synedria 2.2.0 · macOS / Linux · Python 3.11+
 set -eu
 install_synedria() {
   command -v python3 >/dev/null || { echo 'Please install Python 3.11+ first.' >&2; exit 1; }
@@ -37,4 +37,4 @@ install_synedria() {
 }
 install_synedria
 """)
-(out/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256((out/f).read_bytes()).hexdigest()+'  '+f+'\n' for f in ('install.sh','Synedria-2.1.0.zip')))
+(out/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256((out/f).read_bytes()).hexdigest()+'  '+f+'\n' for f in ('install.sh','Synedria-2.2.0.zip')))

@@ -31,3 +31,7 @@ chmod +x install.sh synedria
 - 自訂資料目錄時先執行 `export SYNEDRIA_HOME="$HOME/.synedria-lab"`，之後每個終端機都要沿用。指定尚不存在的目錄。初始化失敗或取消不會覆蓋既有工作區。
 - 名稱、啟動偏好、連接埠及預設席位位於資料目錄下的 studio-settings.json。備份搬機時另存此檔與 teams.json。Vault 快照涵蓋資料庫及成員，未含這兩份偏好、登入碼或其他憑證。
 - 舊版 `./kairos` 保留相容入口，使用不同資料目錄。舊版資料不會自動搬入。需要匯入快照請先讀[搬遷說明](MIGRATION.md)，勿先在還原目標執行首次安裝。
+
+## 2.2 事故案件
+
+完成設定後，排空任務、取消草稿並停止工作台。以原始碼安裝時執行 `./synedria upgrade-cases`，一行安裝時執行 `~/.local/bin/synedria upgrade-cases`，再執行同一路徑的 `serve`。Schema 5 升級前會建立備份。詳見 [案件指南](INCIDENT.md)。

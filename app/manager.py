@@ -121,7 +121,7 @@ def stop():
             (AGENTS/(LABEL+name+'.plist')).unlink(missing_ok=True)
     print('已停止本版管理的服務，外部服務未動。')
 def status():
-    print('Kairos v2.1.0 · Room 8790', 'PASS' if roomok() else '不可讀','· LINE 8787','LISTEN' if port(8787) else '未監聽')
+    print('Kairos v2.2.0 · Room 8790', 'PASS' if roomok() else '不可讀','· LINE 8787','LISTEN' if port(8787) else '未監聽')
     for name in SERVICES:
         path=AGENTS/(LABEL+name+'.plist')
         mode=''
@@ -135,7 +135,7 @@ def status():
             adapter=agent['adapter']
             print(agent['name'],('找到' if shutil.which(roster.CLI[adapter]) else '缺少 CLI') if adapter in roster.CLI else '相容 API 待驗')
     with e.db() as c:
-        print('Schema 5 PASS')
+        print('Schema',c.execute('pragma user_version').fetchone()[0],'PASS')
         for sid,state,raw in c.execute("select id,state,result from jobs where mode='line46' order by rowid desc limit 5"):
             print(sid,state,json.loads(raw)['status'])
         print('待送或待處理通知',c.execute("select count(*) from outbox o join jobs j on j.id=o.job where j.mode='line46' and o.state='pending'").fetchone()[0])

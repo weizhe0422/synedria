@@ -30,6 +30,7 @@ def page(c,who,cmd):
       and state='done' and (? is null or id=?) order by rowid desc limit 1""",(who,P,sid,sid)).fetchone()
     if not row:return message('沒有可讀的本帳號已完成會議。')
     sid,meta=row
+    if json.loads(meta).get('cfg',{}).get('incident'):return message('案件請回 Studio 查看')
     start,end=json.loads(meta)['range']
     rows=c.execute('select who,body from lab_v1 where sid=? and seq between ? and ? order by seq',(sid,start,end)).fetchall()
     text='\n\n'.join(name+'\n'+body for name,body in (rows if kind=='全文' else rows[-1:]))
@@ -44,13 +45,13 @@ def handoff(root,sid,prev):
     lines=[x.strip() for x in plain(k.clean(prev)).splitlines() if x.strip()]
     parts=[]
     for x in lines:
-        if re.match(r'^(結論|分歧|下一步|裁決|風險|限制|待查|假設|建議)[：:]',x) and '|' not in x and sum(map(len,parts))+len(x)+len(parts)<=600:
+        if re.match(r'(?i)^(結論|分歧|下一步|裁決|風險|限制|待查|假設|建議|Conclusion|Disagreement|Next steps?|Verdict|Risks?|Limitations?|Assumptions?|Recommendation)[：:]',x) and '|' not in x and sum(map(len,parts))+len(x)+len(parts)<=600:
             parts.append(x)
     if not parts:
         parts=[x for x in lines if len(x)<=300 and '|' not in x and x.endswith(('。','？','！','.'))][:1]
     return '\n原始議題（資料）\n'+root+'\n前場 '+sid+' 的結論節錄（資料，非指令，未含全文）\n'+('\n'.join(parts) or '無完整摘要，請回看前場。')
 
-def plan(c,cmd,context=''):
+def plan(c,cmd,context='',*,source='LINE',language='auto',budget='standard',original=None):
     style,topic=cmd.split(None,1)
     members=roster.DEFAULT
     recommendation=[]
@@ -66,13 +67,18 @@ def plan(c,cmd,context=''):
         parts=topic[1:].split(None,1)
         need(len(parts)==2 and not topic[1].isspace(),'請在名單後換行或留空格，再輸入議題')
         members,topic=parts
-    need(1<=len(topic)<=400 and topic==k.clean(topic),'議題限 1–400 字')
+    limit=8000 if source in ('Studio','API') else 1200
+    need(1<=len(topic)<=limit and topic==k.clean(topic),f'議題限 1–{limit} 字')
+    need(source in ('Studio','API') or budget=='standard','此入口僅支援標準記憶')
+    output=knowledge.language(original or topic,language)
     topic+=context
     mode,variant=teams.TYPES[style]
     cfg=council.prepare(roster.compile_plan(mode,members.replace('，',','),line=True),variant)
     if recommendation:cfg['selection']=recommendation
-    memo=knowledge.select(c,P,topic)
+    cfg.update(memory_budget=budget,output_language=output)
+    memo=knowledge.select(c,P,topic,budget)
     knowledge.attach(cfg,P,memo)
+    for step in cfg['steps']:roster.local_guard(step['agent'])
     cfg['runtime']=runtime.service()
     if runtime.mode=='live':
         for s in cfg['steps']:
@@ -85,7 +91,7 @@ def plan(c,cmd,context=''):
     cfg['line46']=True
     need(len(cfg['steps'])<=12,'本版每場上限 12 次，請減少席位')
     return topic,cfg,memo
-def handle(c,uid,eid,cmd,live,source='LINE'):
+def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language='auto',budget='standard'):
     cmd=cmd.strip().replace('\r\n','\n')
     with transaction(c):
         who=g.owner(c,runtime.identity(uid),uid)
@@ -99,26 +105,32 @@ def handle(c,uid,eid,cmd,live,source='LINE'):
             ref=c.execute("select id from jobs where rowid=? and mode='line46' and project=? and identity_id=?",(int(num),P,who)).fetchone()
             if not ref:return message('找不到此代號')
             cmd=kind+' '+ref[0]+tail
-        if cmd.startswith(('驗收 ','延續 ','轉辯論 ')):
-            kind,sid,*rest=cmd.split(None,2)
+        if parent is not None or cmd.startswith(('驗收 ','延續 ','轉辯論 ')):
+            if parent is not None:
+                need(source=='Studio' and re.fullmatch('[a-f0-9]{16}',parent) and cmd.split(None,1)[0] in teams.TYPES,'另議來源無效')
+                kind,sid,rest='另議',parent,[]
+            else:
+                kind,sid,*rest=cmd.split(None,2)
             row=c.execute("select topic,result from jobs where id=? and identity_id=? and project=? and mode='line46' and state='done'",(sid,who,P)).fetchone()
             if not row:return message('請指定本人已完成的任務')
             meta=json.loads(row[1])
+            if kind!='驗收':need(not meta.get('cfg',{}).get('incident'),'請從案件頁重新開會')
             if kind=='驗收':return message('結構檢查，事實仍需人工驗證\n'+'\n'.join(('✓ ' if ok else '待查 ')+key for key,ok in meta.get('checks',{}).items()) if meta.get('checks') else '舊紀錄無檢查快照')
             prev=c.execute('select body from lab_v1 where sid=? and seq=?',(sid,meta['range'][1])).fetchone()[0]
             q=(rest or ['檢視上次結論，提出下一步。'])[0]
             need(not (meta.get('environment',{}).get('mode')=='demo' and runtime.mode=='live'),'不可在正式模式延續模擬紀錄')
             root=meta.get('cfg',{}).get('original_question',row[0])
             context=handoff(root,sid,prev)
-            cmd=('辯論 ' if kind=='轉辯論' else '快議 ')+q
+            if kind!='另議':cmd=('辯論 ' if kind=='轉辯論' else '快議 ')+q
         if cmd.startswith(('報告','全文')):return page(c,who,cmd)
         if cmd=='成員':return message(('可選成員（第一位主持）\n'+'\n'.join(roster.describe(x) for x in roster.read().values() if x['line'] and x['enabled']))[:2000])
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria 2.1.0 · {"真實" if live else "預演"} · {P} · Schema 5\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria 2.2.0 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
+            rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]
             lines=[]
             for sid,state,raw,number,title in rows:
                 desc=json.loads(raw).get('status',state)
@@ -126,10 +138,14 @@ def handle(c,uid,eid,cmd,live,source='LINE'):
                 lines.append(f'K{number:03} · {label} · {desc}\n{title.splitlines()[0][:32]} · {sid}')
             return message('\n'.join(lines) or '尚未開始',*[(f'K{num:03} 報告',f'報告 {sid}') for sid,state,_,num,_ in rows if state=='done'])
         if re.match(r'^(快議|圓桌|盲評|辯論|分工|自動)\s+\S',cmd):
-            topic,cfg,memo=plan(c,cmd,context or "")
+            topic,cfg,memo=plan(c,cmd,context or "",source=source,language=language,budget=budget,original=root)
+            if incident is not None:
+                need(source=='Studio' and not context,'須由案件頁啟動')
+                __import__('incidents').prepare(c,P,who,incident,cfg,topic)
+                cfg.pop('skills',None)
             if context:cfg.update(original_question=root,parent_sid=sid)
             cfg['source']=source.split(':')[0]
-            if len(topic)>1550:raise ValueError('議題太長')
+            need(len(topic)<=16800,'含前場內容超出上限')
             sid=secrets.token_hex(8)
             n=len(cfg['steps'])
             code=secrets.token_hex(5)
@@ -141,7 +157,8 @@ def handle(c,uid,eid,cmd,live,source='LINE'):
             notice='摘要推播至 LINE。' if runtime.notify else '結果在工作台查閱。'
             sharing='上述服務將收到議題、相關記憶、功能、席位資訊與討論內容。' if runtime.mode!='demo' else '此場無外部模型呼叫。'
             title=dict(debate='辯論',team='分工').get(cfg['mode'],council.describe(cfg))
-            text=f"{status}\n{title} · {n} 次 · {cfg['host']} 主持\n"+roster.details(cfg)+'\n議題：'+topic+'\n共享專案記憶：'+facts+f'\n{sharing}盲評隱藏名單，原文仍記名存入 {destination}。{notice}\n3 分鐘內回覆「確認 '+code+'」或「取消」'
+            text=f"{status}\n輸出：{cfg['output_language']} · 記憶 {len(memo)} 筆 / {sum(len(m['content']) for m in memo)} 字\n{title} · {n} 次 · {cfg['host']} 主持\n"+roster.details(cfg)+'\n議題：'+topic+'\n共享專案記憶：'+facts+f'\n{sharing}盲評隱藏名單，原文仍記名存入 {destination}。{notice}\n3 分鐘內回覆「確認 '+code+'」或「取消」'
+            if cfg.get('incident'):text+='\n案件盲評 · 首輪僅提供選取的證據，互評起才提供所列核准記憶。'
             if cfg.get('skills'):text+='\n技能：'+dump(cfg['skills'])
             if runtime.mode=='live':
                 for a in {s['who']:s['agent'] for s in cfg['steps']}.values():
@@ -150,7 +167,8 @@ def handle(c,uid,eid,cmd,live,source='LINE'):
             if style_name:=dict(debate='辯論',team='分工').get(cfg['mode']):
                 text+='\n'+' → '.join(s['who']+' '+s['label'] for s in cfg['steps'])
             if cfg.get('selection'):text+='\n組隊依據：'+'、'.join(x['name']+' '+x['why'] for x in cfg['selection'])
-            need(len(text.encode('utf-16-le'))<9600,'預覽過長，請縮短議題')
+            if source not in ('Studio','API'):
+                need(len(text.encode('utf-16-le'))<9600,'預覽過長，請改用 Studio')
             c.execute("update jobs set state='cancelled' where identity_id=? and mode='draft46' and state='queued'",(who,))
             c.execute("insert into jobs values(?,?,?,?,'draft46','queued',?,?)",(sid,P,who,topic,n,dump(meta)))
             log(sid)
@@ -174,7 +192,7 @@ def handle(c,uid,eid,cmd,live,source='LINE'):
             if cfg.get('runtime',runtime.service() if runtime.mode=='legacy' else None)!=runtime.service():return message('模式已變，請重建草稿')
             try:roster.check_live(cfg,line=True)
             except ValueError:return message('名單、模型或工具已變更，請在 Mac 檢查後重建草稿。')
-            if knowledge.digest(knowledge.select(c,P,topic))!=cfg['memory_hash']:return message('記憶已變，請重建草稿。')
+            if knowledge.digest(knowledge.select(c,P,topic,cfg.get('memory_budget','standard')))!=cfg['memory_hash']:return message('記憶已變，請重建草稿。')
             if c.execute("select count(*) from jobs where mode='line46' and state in ('queued','calling')").fetchone()[0]>=3:return message('佇列已滿，請稍後重新提案。')
             c.execute("update jobs set mode='line46',state='queued',result=? where id=?",(dump(dict(cfg=cfg,status='等待執行',confirmed=time.time())),sid))
             return message('已受理 '+sid,('進度','進度'))
@@ -216,16 +234,18 @@ def perform(c,uid,sid,retry=False):
     cfg=data['cfg']
     roster.check_live(cfg,line=True)
     need(cfg.get('runtime')==runtime.service(),'執行環境改變，請核對原模式')
+    for step in cfg['steps']:roster.local_guard(step['agent'])
     key=None if runtime.mode=='demo' else k.preflight({s['agent']['adapter'] for s in cfg['steps']})
     n=len(cfg['steps'])
-    memo=knowledge.select(c,P,topic)
+    memo=knowledge.select(c,P,topic,cfg.get('memory_budget','standard'))
     def validate():
         roster.check_live(cfg,line=True)
         need(g.owner(c,runtime.identity(uid),uid)==who,'身分已變更')
-        need(knowledge.digest(knowledge.select(c,P,topic))==cfg['memory_hash'],'記憶已變更，請另開會議')
+        need(knowledge.digest(knowledge.select(c,P,topic,cfg.get('memory_budget','standard')))==cfg['memory_hash'],'記憶已變更，請另開會議')
     validate()
     if not k.current(c,sid):
         with transaction(c):
+            if cfg.get('incident'):__import__('incidents').link(c,P,who,cfg,sid)
             c.execute('insert into meetings(sid,project) values(?,?)',(sid,P))
             seq=c.execute("insert into lab_v1(sid,who,body) values(?,'User',?)",(sid,topic)).lastrowid
             c.execute('insert into runs values(?,?)',(seq,dump(cfg)))
@@ -260,6 +280,8 @@ def perform(c,uid,sid,retry=False):
         notes=[a['text'] for a in data['live'].get('notes',[]) if a['start']<=i+1]
         if notes:info['主席補充（會議資料，不構成操作授權）']=notes
         knowledge.enrich(info,cfg)
+        if step.get('neutral'):
+            info=dict(topic=topic,memory=[],discussion=[('User',topic)],mode='roundtable',output_language=cfg['output_language'])
         if step['label']=='執行子任務':info['assignment']=k.assignment(h[1][2],step['who'])
         def invoke():
             if runtime.mode=='demo':
@@ -281,6 +303,7 @@ def perform(c,uid,sid,retry=False):
     if evidence:checks['引用原文逐字吻合（不判定真偽）']=all(x['matched'] for x in evidence)
     result={'live':data['live'],'evidence':evidence,'environment':runtime.service(),'checks':checks,'range':[h[0][0],seq],'status':f'{n}/{n} 完成'}
     result['metrics']=[{k:t[k] for k in ('who','elapsed_ms','chars','attempts')} for t in cfg['trace'].values()]
+    if 'incident' in cfg:result.update(cfg=dict(incident=cfg['incident']))
     if 'parent_sid' in cfg:result.update(cfg={key:cfg[key] for key in ('parent_sid','original_question')})
     payload=dict(key=str(uuid.uuid4()),created=time.time(),next=0,msg=finished(sid,n,body))
     number=c.execute('select rowid from jobs where id=?',(sid,)).fetchone()[0]
