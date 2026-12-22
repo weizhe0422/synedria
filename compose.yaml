@@ -1,0 +1,17 @@
+services:
+  studio:
+    build: .
+    ports:
+      - "127.0.0.1:8891:8891"
+    volumes:
+      - workspace:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 5m
+volumes:
+  workspace:

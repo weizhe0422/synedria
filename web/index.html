@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synedria — Your Private AI Council</title>
+<meta name="description" content="Run a private AI council on macOS or Linux. Compare independent proposals, debate trade-offs and keep decisions in local memory.">
+<meta name="theme-color" content="#0b0911"><link rel="icon" href="owl-icon.svg"><link rel="stylesheet" href="style.css?v=21">
+</head><body>
+<header><div class="wrap bar">
+<a class="brand" href="#home"><img src="synedria.svg?v=owl" width="43" height="43" alt="">Synedria</a>
+<nav><a class="benchLink" href="benchmark.html" data-zh="公開評測">Benchmark</a><a href="#modes" data-zh="議事模式">Modes</a><a href="#guide" data-zh="使用指南">Docs</a></nav>
+<button id="lang" aria-label="Switch language">繁中</button>
+<a class="source" href="Synedria-2.1.0.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-zh="原始碼">Source</span></a>
+</div></header>
+<main id="home">
+<section class="hero wrap">
+<figure class="visual"><div class="orbits"><img src="synedria.svg?v=owl" alt="Nyx" fetchpriority="high"></div><figcaption>NYX <span>/</span> <span data-zh="議會夜梟">THE COUNCIL OWL</span></figcaption></figure>
+<div class="intro"><div class="eyebrow"><i></i> SYNEDRIA 2.1.0 <span>/</span> COMMUNITY EDITION</div>
+<h1><span data-zh="你的私人">Your Private</span><br><em data-zh="AI 議會">AI Council.</em></h1>
+<p data-zh="辯論觀點，挑戰假設，記住決策。在自己的電腦上召集不同 AI，隨時補充證據，由你決定哪些結論留給下一場。">Debate ideas. Challenge assumptions. Remember decisions. Run the council on your own machine and choose what carries into the next discussion.</p>
+<div class="install" id="install">
+<div class="tabs"><button data-method="curl" aria-pressed="true">curl</button><button data-method="zip" aria-pressed="false">ZIP</button><span>macOS · Linux</span></div>
+<div class="cmd"><b>$</b><code id="command">curl -fsSL https://synedria.weizhe-chang.chatgpt.site/install.sh | sh</code><button id="copy" aria-label="Copy command" title="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg></button></div>
+<div class="hint" id="curl"><span data-zh="需要 Python 3.11+">Requires Python 3.11+</span> <span>·</span> <a href="install.sh" download data-zh="下載並檢閱腳本">Inspect installer</a></div>
+<div class="hint" id="zip" hidden><a href="Synedria-2.1.0.zip" download data-zh="下載 ZIP">Download ZIP</a> <span data-zh="解壓縮至 Downloads 後執行上方指令">then extract in Downloads before running.</span></div>
+<output aria-live="polite"></output></div>
+</div></section>
+<section class="compat"><div class="wrap"><small data-zh="支援後端">WORKS WITH</small><strong>Claude</strong><strong>Codex</strong><strong>Gemini</strong><strong>Grok</strong><span data-zh="相容 Chat Completions 的 API">Chat Completions API</span></div></section>
+<section class="wrap part" id="council"><div class="eyebrow">01 / <span data-zh="議會工作流程">COUNCIL WORKFLOW</span></div>
+<h2 data-zh="從提問到決策，全程由你主持。">Take the chair.</h2>
+<div class="features">
+<article><small>01　/　LIVE</small><h3>Live Council</h3><p data-zh="逐席閱讀完整發言，在下一席前暫停、補充證據，再讓議會繼續。盲評期間禁止插話。">Read each turn as it lands. Pause between speakers, add evidence and resume. Blind reviews block mid-session notes.</p><a href="#guide" data-zh="開啟示範 →">Try the demo →</a></article>
+<article><small>02　/　RECORD</small><h3>Decision Memory</h3><p data-zh="記錄決策理由、異議、前提與複查日。核准後才能供後續會議引用，修訂保有版本鏈。">Record a choice, dissent, assumptions and a review date. Approve what future meetings can use. Keep earlier versions.</p><a href="COUNCIL.md.txt" data-zh="閱讀操作說明 →">Read the guide →</a></article>
+<article><small>03　/　EVALUATE</small><h3>Open Benchmark</h3><p data-zh="用三個工程案例盲評答案，匯出評分與依據。目前未發布跨模型排名。">Blind-grade answers to three engineering cases. Export scores and evidence. No model rankings published yet.</p><a class="benchLink" href="benchmark.html" data-zh="開始盲評 →">Open benchmark →</a></article>
+</div></section>
+<section class="wrap part" id="modes"><div class="eyebrow">02 / <span data-zh="議事模式">MODES</span></div>
+<h2 data-zh="選擇討論的方式">Choose how to deliberate.</h2>
+<div class="explore"><div id="choices"></div><article><small id="count"></small><h3 id="title"></h3><p id="desc"></p><ol id="steps"></ol></article></div></section>
+<section class="wrap part" id="guide"><div class="eyebrow">03 / <span data-zh="使用指南">DOCUMENTATION</span></div>
+<h2 data-zh="從第一場會議開始">Your first session.</h2>
+<details open><summary data-zh="安裝與初始化">Install and configure</summary>
+<p data-zh="先準備 Python 3.11 以上版本，在 macOS 或 Linux 終端機執行上方指令。設定助理名稱、專案、席位與連接埠。初次使用請選示範模式，輸入 Y 寫入。">Run the command above in a macOS or Linux terminal with Python 3.11+. Choose your assistant name, project, seats and port. Select Demo for your first session, then type Y to save.</p>
+<p data-zh="安裝器只寫入個人目錄，不使用 sudo。若未自動開啟設定精靈，請執行下方指令。">The installer runs under your account without sudo. If the wizard did not start, run this command.</p><pre>~/.local/bin/synedria setup</pre></details>
+<details><summary data-zh="啟動工作台">Open Studio</summary>
+<pre>~/.local/bin/synedria start</pre><p data-zh="使用終端機顯示的本機網址與登入碼，預設連接埠 8891。若未顯示登入碼，在另一個終端機執行下方指令。選擇題目和成員，預覽後確認。">Use the local URL and private token printed in the terminal. The default port is 8891. To retrieve your token in a second terminal, run the command below. Choose a topic, preview the seats and confirm.</p><pre>~/.local/bin/synedria token</pre></details>
+<details><summary data-zh="示範、正式與隱私">Demo, live mode and privacy</summary><p data-zh="示範模式使用固定回覆，會存入本機資料。正式模式需另備模型 CLI 或 API 憑證，可能產生費用並外送議題、發言與相關記憶。請保持 Studio 僅限本機使用。">Demo uses scripted replies and saves real local records. Live mode needs separately configured CLIs or API credentials and may send prompts, discussions and selected memories to providers at your expense. Keep Studio on localhost.</p><a href="SECURITY.md.txt" data-zh="安全說明 ↗">Security notes ↗</a></details>
+<details><summary data-zh="更新、備份與移除">Updates, backups and removal</summary><p data-zh="先排空工作並停止服務。重新執行安裝指令可安裝此發行版，已存在的工作區會保留。請分開保存快照與偏好設定。若要移除，請只刪除安裝器建立的以下兩處，保留 ~/.synedria 資料。">Drain jobs and stop the server first. Rerun the installer to install this release. Existing workspaces are preserved. Save snapshots and preferences separately. To uninstall, remove only these two installer locations. Keep your data in ~/.synedria.</p><pre>~/.local/bin/synedria
+~/.local/share/synedria/</pre></details>
+</section></main>
+<footer class="wrap"><a class="brand" href="#home"><img src="synedria.svg?v=owl" alt="" width="32" height="32">Synedria</a><a href="API.md.txt">API</a><a href="SHA256SUMS.txt">SHA-256</a><a href="LICENSE.txt">Apache-2.0</a></footer>
+<script src="site.js?v=21"></script></body></html>

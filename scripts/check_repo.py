@@ -1,0 +1,79 @@
+"""Audit the Git index, including partially staged changes. Never print matched values."""
+import re
+import subprocess
+import sys
+from pathlib import PurePosixPath
+from urllib.parse import unquote
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+private = re.compile(
+    r"(^|/)(\.env[^/]*|\.kairos[^/]*|\.synedria[^/]*|studio-settings\.json|database|private|backups?|config|logs?|artifacts|skills|"
+    r"\.venv|__pycache__|\.netrc|\.pypirc|line\.json|provider-[^/]+\.json|[^/]*(?:credentials|secrets)[^/]*)($|/)"
+    r"|\.(db\d*|sqlite\d*)([-.].*)?$|\.(token|key|pem|jks|p12|pfx|log|jsonl|dump|bak|bundle|zip|tar|gz|plist|pyc)$", re.I)
+secret = re.compile(
+    rb"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[\w]{40,}"
+    rb"|(?:AKIA|ASIA)[A-Z0-9]{16}|sk-[\w-]{25,}|xox[baprs]-[\w-]{15,}|AIza[\w-]{35}"
+    rb"|(?i:bearer\s+[a-z0-9_.+/=-]{24,}|(?:channel[_ -]?secret|access[_ -]?token|api[_ -]?key|password)"
+    rb"[\"'\s]*[:=]\s*[\"']?[a-z0-9_.+/=-]{16,})")
+
+def inspect():
+    index = {}
+    errors = []
+    for row in git("ls-files", "--stage", "-z").split(b"\0"):
+        if not row:
+            continue
+        meta, name = row.split(b"\t", 1)
+        mode, oid, stage = meta.decode().split()
+        path = name.decode()
+        index[path] = (mode, oid)
+        if stage != "0" or mode not in ("100644", "100755"):
+            errors.append((path, "unmerged or unsupported file mode"))
+    for path in ("LICENSE", "NOTICE", "SECURITY.md", "README.md", "app/teams.json", "app/main.py",
+                 "synedria", "install.sh", "kairos", "tests.sh", "scripts/check.sh"):
+        if path not in index:
+            errors.append((path, "missing"))
+        elif path in ("synedria", "install.sh", "kairos", "tests.sh", "scripts/check.sh") and index[path][0] != "100755":
+            errors.append((path, "needs executable mode"))
+    for path, (mode, oid) in index.items():
+        if path == "docs/Synedria-2.1.0.zip" and mode == "100644":
+            import hashlib
+            if hashlib.sha256(git("cat-file", "blob", oid)).hexdigest() == "9a0ccb1e1d8fbd6d8c5e793299b518be8a5f3c4aa93085bbefdcb786911c5a52":
+                continue
+        if private.search(path) or (path.endswith("/teams.json") and path != "app/teams.json"):
+            errors.append((path, "private or generated path"))
+        if mode not in ("100644", "100755"):
+            continue
+        if int(git("cat-file", "-s", oid)) > 2_000_000:
+            errors.append((path, "oversize file"))
+            continue
+        blob = git("cat-file", "blob", oid)
+        if secret.search(blob):
+            errors.append((path, "possible credential"))
+        if path in ("docs/studio.png","docs/console.png") and blob.startswith(b"\x89PNG\r\n\x1a\n"):
+            continue
+        try:
+            content = blob.decode()
+            if "\0" in content:
+                raise ValueError
+        except ValueError:
+            errors.append((path, "unexpected binary"))
+            continue
+        if path.endswith(".md"):
+            for url in re.findall(r"\]\(([^)\s]+)\)", content):
+                if url.startswith(("https://", "http://", "#", "mailto:")):
+                    continue
+                import posixpath
+                target = posixpath.normpath(str(PurePosixPath(path).parent / unquote(url.split("#")[0])))
+                if target not in index:
+                    errors.append((path, "broken local link"))
+    for name, reason in errors:
+        print(f"{name!r}: {reason}", file=sys.stderr)
+    if errors:
+        return 1
+    print(f"Checked {len(index)} staged files")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(inspect())

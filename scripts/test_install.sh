@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+sandbox=$(mktemp -d)
+trap 'rm -rf "$sandbox"' EXIT
+export HOME="$sandbox/new home"
+unset KAIROS_HOME SYNEDRIA_HOME
+python3 scripts/build_site.py "$sandbox/site"
+cd "$sandbox/site"
+sh -n install.sh
+sh install.sh > "$sandbox/log"
+bin="$HOME/.local/bin/synedria"
+"$bin" --version
+printf 'Nova\nReview\n2,1\n1\n18917\n1\ny\n' | "$bin" setup > "$sandbox/log"
+original=$("$bin" token)
+sh install.sh > "$sandbox/log"
+test "$original" = "$("$bin" token)"
+"$bin" status | grep 'Assistant Nova'
+sed "s/^DIGEST = .*/DIGEST = 'invalid'/" install.sh > broken.sh
+if sh broken.sh > "$sandbox/log" 2>&1; then exit 1; fi
+grep 'damaged download' "$sandbox/log"
+echo personal > "$bin"
+if sh install.sh > "$sandbox/log" 2>&1; then exit 1; fi
+grep -q 'Existing command preserved' "$sandbox/log"
+grep -q personal "$bin"
+echo 'INSTALL PASS'

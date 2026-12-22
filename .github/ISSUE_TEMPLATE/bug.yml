@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible failure with synthetic data
+body:
+  - type: markdown
+    attributes:
+      value: Read SECURITY.md before reporting. Never include tokens, private prompts, database dumps or real transcripts.
+  - type: input
+    id: env
+    attributes:
+      label: Version, OS, Python and mode
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal reproduction using a disposable workspace
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+    validations:
+      required: true

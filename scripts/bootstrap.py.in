@@ -1,0 +1,86 @@
+"""Synedria · user-scoped installation. No account, shell profile or daemon changes."""
+import base64
+import hashlib
+import io
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+DIGEST = '@DIGEST@'
+BUILD = '2.1.0-' + DIGEST[:12]
+PAYLOAD = b"""@PAYLOAD@"""
+
+
+def main():
+    if sys.version_info < (3,11) or sys.platform not in ('linux','darwin'):
+        sys.exit('Synedria needs macOS or Linux with Python 3.11+.')
+    os.umask(0o077)
+    home = Path.home().resolve()
+    if home == Path('/'):
+        sys.exit('Use a personal user account.')
+    archive = base64.b64decode(PAYLOAD)
+    if hashlib.sha256(archive).hexdigest() != DIGEST:
+        sys.exit('Incomplete or damaged download. Nothing installed.')
+    base = home/'.local/share/synedria'
+    target = base/BUILD
+    command = home/'.local/bin/synedria'
+    marker = '# Managed by Synedria installer'
+    if command.is_symlink() or (command.exists() and
+            (not command.is_file() or not command.read_bytes().startswith(('#!/bin/sh\n'+marker+'\n').encode()))):
+        sys.exit('Existing command preserved: '+str(command))
+    base.mkdir(parents=True,exist_ok=True)
+    command.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=base) as scratch:
+        stage = Path(scratch)/'release'
+        with zipfile.ZipFile(io.BytesIO(archive)) as z:
+            for item in z.infolist():
+                path = Path(item.filename)
+                if path.is_absolute() or '..' in path.parts or item.is_dir():
+                    sys.exit('Invalid release entry.')
+                z.extract(item,stage)
+        (stage/'synedria').chmod(0o700)
+        subprocess.run([sys.executable,'-B',str(stage/'app/main.py'),'--version'],check=True)
+        if target.exists() or target.is_symlink():
+            if target.is_symlink() or not target.is_dir():
+                sys.exit('Invalid release destination.')
+            for src in stage.rglob('*'):
+                dest = target/src.relative_to(stage)
+                if dest.is_symlink() or (src.is_file() and (not dest.is_file() or dest.read_bytes()!=src.read_bytes())):
+                    sys.exit('Local changes preserved. Inspect '+str(target))
+        else:
+            stage.rename(target)
+    import shlex
+    with tempfile.TemporaryDirectory(dir=command.parent) as d:
+        wrapper = Path(d)/'synedria'
+        wrapper.write_text('#!/bin/sh\n'+marker+'\nexport PYTHON='+shlex.quote(sys.executable)+'\nexec '+shlex.quote(str(target/'synedria'))+' "$@"\n')
+        wrapper.chmod(0o700)
+        wrapper.replace(command)
+    print('Synedria 2.1.0 installed  · ',command,flush=True)
+    root = Path(os.environ.get('SYNEDRIA_HOME') or home/'.synedria').expanduser()
+    short = 'synedria' if shutil.which('synedria')==str(command) else '"$HOME/.local/bin/synedria"'
+    if short!='synedria':
+        print('Optional for this shell: export PATH="$HOME/.local/bin:$PATH"')
+    if not root.exists():
+        try:
+            tty = open('/dev/tty','r')
+        except OSError:
+            tty = None
+        if tty and sys.stdout.isatty():
+            with tty:
+                subprocess.run([str(command),'setup'],stdin=tty,check=True)
+        if not root.exists():
+            print('Next:',short,'setup')
+            return
+    if not (root/'project').is_file() or not (root/'database/kairos.db').is_file():
+        sys.exit('Workspace not initialized. Select an unused SYNEDRIA_HOME before setup.')
+    print('Start Studio:',short,'start')
+
+if __name__=='__main__':
+    try:
+        main()
+    except (OSError,subprocess.CalledProcessError) as exc:
+        sys.exit('Installation interrupted: '+str(exc))

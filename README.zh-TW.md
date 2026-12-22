@@ -1,0 +1,54 @@
+# Synedria 2.1.0 社群版
+
+[Live Council · Decision Memory · Open Benchmark](docs/COUNCIL.md)
+
+[Synedria · 安裝與指南](https://synedria.weizhe-chang.chatgpt.site/)
+
+```sh
+curl -fsSL https://synedria.weizhe-chang.chatgpt.site/install.sh | sh
+```
+
+可先下載腳本檢閱。安裝後執行 `~/.local/bin/synedria start`。下方為原始碼安裝方式。
+
+[English](README.md) · [系統架構](docs/ARCHITECTURE.md) · [安全邊界](SECURITY.md) · [資料搬遷](docs/MIGRATION.md) · [參與開發](CONTRIBUTING.md)
+
+單人自架的多 Agent 會議工作台。可比較提案、追蹤分歧、審核長期記憶。此版供評估，建議先用模擬資料驗證，Studio 僅供本機使用。
+
+支援 Python 3.11 以上、macOS 或 Linux。預設資料在 ~/.synedria，沒有連到舊版 ~/Kairos。請在解壓目錄執行。
+
+```bash
+chmod +x install.sh synedria tests.sh
+./install.sh
+./synedria start
+```
+
+[首次安裝與操作](docs/INSTALL.zh-TW.md)
+
+![安裝精靈席位選擇範例](docs/console.png)
+
+在瀏覽器開啟終端機顯示的網址，預設 http://127.0.0.1:8891/ ，貼上終端機登入碼。若未顯示，在同一資料目錄設定下另開終端機執行 ./synedria token。請勿傳送登入碼。選取工程審查、產品決策或事故研判，填入議題，預覽後確認。示範會產生真正的本機會議與備份，使用固定回覆，不會呼叫模型。工作完成後按 Ctrl+C 停止。
+
+正式使用請另設資料目錄。每次新開終端機要重設同一個 SYNEDRIA_HOME。若要搬遷，請直接看 [遷移指南](docs/MIGRATION.md)，還原前不要 init。
+
+```bash
+export SYNEDRIA_HOME="$HOME/.synedria-personal"
+./synedria init --project AI-Lab
+./synedria agent check
+./synedria serve --live
+```
+
+請先確認 CLI 登入、模型 ID、權限及服務條款。啟動後會接續同模式的已核准排隊工作。新會議須先預覽，在原入口確認後才會送出。不同平台共用最新草稿。正式模式會將所示議題與相關內容提供給入選的供應商，可能計費。未啟用 OpenAB 時，發布標記代表本機紀錄。若使用本人 LINE，先停服務，執行 ./synedria link-line，再用 ./synedria serve --live --line。選配 OpenAB 加上 --openab。詳見 CHANNELS.md。
+
+## 常用操作
+
+- ./synedria status 檢查資料庫、任務與 CLI 路徑。./synedria rotate 換新登入碼。
+- ./synedria agent list 列出角色。成員管理可新增分身，--line on 同時開放工作台與通訊入口。
+- ./synedria ingest notes.txt 建立待審知識段落。只接受小型 UTF-8 純文字。逐筆核准前不會注入會議。文件更新後請自行撤銷舊段落。
+- ./synedria search 關鍵字 搜尋已核准內容。會議以關鍵字另外挑選記憶，請以預覽為準。
+- ./synedria report 會議ID 匯出本機報告。./synedria compare ID1 ID2 產生相同議題的匿名人工評分包。
+- ./synedria snapshot 建立手動快照。./synedria drill 目錄 核對內容。python3 app/rehearse.py 目錄 實際還原至暫存目錄。
+- 已中斷工作請先對帳。必要時以 ./synedria recover 會議ID 加上原服務相同的 --live、--line、--openab 旗標。重送可能重複計費。
+
+歷史記錄可延續原始問題及上場完整摘要行。引文驗收只比對 [M4]「八字以上的原文」這種格式，無法自行驗證 Oracle 等外部技術事實。請用 REGRESSION.md 人工檢視推論。
+
+目前為單一擁有者、每個資料目錄一個使用中的專案。自訂 teams.json 與 skills/Claude.txt 等技能放在資料目錄。技能只影響文字提示。供應商、Docker 與 SDK 設定請見 README.md 和 docs/API.md。

@@ -1,0 +1,48 @@
+"""Only project-approved, relevant facts may cross participating providers."""
+import re, json, hashlib
+PROFILE='''Kairos 2.1.0。已實作即時逐席檢視、會議暫停、決策簿、動態組隊、角色、文字 API、快議、圓桌、盲評、辯論、分工、離線結構檢查、SQLite Schema 5、身分與任務佇列、Studio、備份與空白目標還原。核准交易內撤銷舊版、更新候選及記錄事件，active_fact 限制每組 project/scope/fact_key 最多一筆 approved，revision 阻擋舊版本。程式有此設計不等於正式資料庫已驗證。未提供工具、事實查核、向量資料庫或雙機同步。只列出實際傳入的記憶，不把系統說明當作核准記憶。'''
+def digest(obj):
+    return hashlib.sha256(json.dumps(obj,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+def select(db,project,topic):
+    q=topic.casefold()
+    q=re.sub(r'[^。！？?\n]*?(?:收到|載入|注入|提供|取得|引用|列出|有哪些|有哪幾)[^。！？?\n]{0,15}記憶[？?。！]*(?=\s|$)',lambda m: m[0] if re.search('交易|原子|撤銷|備份|記憶管理|m[0-9]+',m[0]) else ' ',q)
+    terms=set(re.findall(r'(?=([一-鿿]{2}))',q))
+    terms.update(re.findall(r'[a-z0-9_]{3,}',q))
+    terms-=set('是否 如何 什麼 目前 我們 使用 問題 需要 進行 可以 分析 討論 建議 設計 適合 系統'.split())
+    rows=[]
+    for i,key,body,origin,ref in db.execute("""select id,fact_key,content,origin,source_ref from memories
+        where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now')) order by id desc""",(project,)):
+        words=(key+' '+body).casefold()
+        exact=bool(re.search(r'(?<![a-z0-9])m'+str(i)+r'(?![a-z0-9])',q)) or key.casefold() in q
+        score=100*exact+sum(t in words for t in terms)
+        if key=='memory.version.atomic_update':
+            if not exact and not re.search('記憶.{0,10}(核准|版本|撤銷|交易|更新|原子)|核准.{0,8}記憶|交易原子性|原子更新|aba 問題|expected_revision',q):continue
+            score+=8
+        if score:rows.append((score,i,dict(id=i,key=key,scope='project',content=body,origin=origin,source=ref)))
+    result=[]
+    for _,_,m in sorted(rows,reverse=True):
+        if len(result)>=5:break
+        if sum(len(x['content']) for x in result)+len(m['content'])<=1200:result.append(m)
+    return result
+def attach(cfg,project,memo):
+    cfg['context46']=True
+    cfg['shared_ids']=['M'+str(m['id']) for m in memo]
+    cfg['memory_hash']=digest(memo)
+    cfg['project46']=project
+    cfg['profile']=PROFILE
+    if cfg['mode']=='roundtable':
+        cfg['steps'][-1]['task']+=' 首行以「結論」給出建議，接著各一行「分歧」「下一步」，三行合計限 230 字。之後才列詳細依據。'
+def enrich(info,cfg):
+    if not cfg.get('context46'):return
+    team=dict(project=cfg['project46'],process=cfg['style'] if cfg['mode']=='roundtable' else cfg['mode'],count=len(cfg['roster']))
+    if cfg['style']!='blind':
+        team['host']=cfg['host']
+        team['participants']=[dict(name=n,role=next(s['agent']['role'] for s in cfg['steps'] if s['who']==n),
+            tasks=[s['label'] for s in cfg['steps'] if s['who']==n]) for n in cfg['roster']]
+    info['team']=team
+    info['system']={
+        'version':'2.1.0','channel':cfg.get('source','LINE' if cfg.get('line46') else 'CLI'),
+        'checked_before_run':(['離線模擬'] if cfg.get('runtime',{}).get('mode')=='demo' else (['Room 可讀'] if cfg.get('runtime',{}).get('openab',True) else [])+['成員設定檢查']),
+        'not_verified':['各家後續呼叫可用性','模型專業優劣','外部資料正確性'],
+        'planned_calls':len(cfg['steps']),'history':'本次參與者以 team 為準，未列入的成員不可假設已在場。'
+    }

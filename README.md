@@ -1,0 +1,97 @@
+# Synedria 2.1.0 · Community Edition
+
+[Live Council · Decision Memory · Open Benchmark](docs/COUNCIL.md)
+
+[Synedria · Install and explore](https://synedria.weizhe-chang.chatgpt.site/)
+
+```sh
+curl -fsSL https://synedria.weizhe-chang.chatgpt.site/install.sh | sh
+```
+
+Inspect the installer before running. Start with `~/.local/bin/synedria start`. For a source checkout, follow the instructions below.
+
+A single-owner, self-hosted workspace for comparing proposals, challenging assumptions and keeping a record of decisions. [繁體中文](README.zh-TW.md) · [API & providers](docs/API.md) · [Migration](docs/MIGRATION.md) · [Trust boundaries](SECURITY.md)
+
+[Architecture](docs/ARCHITECTURE.md) · [Contribution guide](CONTRIBUTING.md) · [Local test coverage](RELEASE-CHECKS.md) · [Apache-2.0](LICENSE)
+
+**Evaluation build.** Start in demo mode with synthetic data. Keep Studio on localhost. Real providers require separate credentials and can incur charges.
+
+![Synedria Studio with simulated jobs](docs/studio.png)
+## Start without accounts
+
+Use Python 3.11+ on Linux or macOS. No pip install is required for the default app. Run from the unpacked directory.
+
+```sh
+chmod +x install.sh synedria tests.sh
+./install.sh
+./synedria start
+```
+
+![Console selection example rendered from a terminal session](docs/console.png)
+
+Choose a display name, project, ordered seats, discussion format, port and startup preference. Use arrows and Space to select members, Enter to proceed and Y to create. Keep Demo selected for offline testing. Real mode requires LIVE on startup. [Installation notes in Traditional Chinese](docs/INSTALL.zh-TW.md).
+
+Visit the displayed URL (default http://127.0.0.1:8891/) and paste the private token printed in an interactive terminal. In a second terminal in the same directory, use `./synedria token` if needed. Select a team, enter a question, select 預覽會議 (preview) and confirm. Demo uses scripted text, writes real local records and never calls models. Studio labels and meeting prompts currently use Traditional Chinese. Close with Ctrl+C when the queue is idle.
+
+The default data directory is ~/.synedria. To isolate a new project, set SYNEDRIA_HOME in every terminal before initialization. Never point it at your old personal install. For a new workspace with a custom project:
+
+```sh
+export SYNEDRIA_HOME="$HOME/.synedria-research"
+./synedria init --project Research
+./synedria agent check
+./synedria serve
+```
+
+The local server defaults to simulation. Stop it before changing modes. Use `./synedria serve --live` to enable actual providers after inspecting their permissions, prices and privacy terms. Running the server can pick up already confirmed queued jobs. New jobs require confirmation in the originating channel within 180 seconds. An API token holder has owner rights including confirmation. Only one pending draft per owner is kept. Default ports are 8891 for Studio, 8787 for optional messaging, and 8790 for optional OpenAB.
+
+## Meetings
+
+| Mode | Studio | Sequence for four participants |
+|---|---|---|
+| Quick | 快議 | Four proposals, then summary |
+| Roundtable | 圓桌 | Proposals, named critiques, summary |
+| Blind | 盲評 | Pseudonymous review excluding self, then summary |
+| Debate | 辯論 | Advocate, challenger, reviewer, judge |
+| Team | 分工 | Assign, write, review, integrate |
+
+2–8 unique names, up to 12 steps. Debate requires four. Blind review needs three distinct backend configurations or more. Authors can be identifiable from their writing. Raw transcripts retain identities. Team delivers text. Inspect status, elapsed milliseconds, character count and attempts in recent jobs. Review structural checks separately from factual correctness. Continue or switch to debate from a completed job. The original question and up to 600 characters of selected complete summary lines cross the boundary. Older truncated history cannot be reconstructed automatically.
+
+Templates live in app/teams.json. Copy to $SYNEDRIA_HOME/teams.json for overrides. A template selects mode and roster, and supplies a writing hint. It never changes an existing question. A skill is a trusted, local instruction of up to 360 characters stored in skills/NAME.txt under the data root. It does not grant tools or permissions.
+
+## Providers
+
+The default four adapters call independently installed executables claude, codex, agy and grok. Confirm each vendor's CLI flags, login and available model names on your host. Change the sample Gemini model in Studio if needed. The enabled flag expresses configuration, not provider connectivity. Do not supply confidential data to external services.
+
+Example local Chat Completions endpoint (replace the model tag with one served locally). Add two distinct profiles or combine with an existing CLI. Select the desired participants in Studio. The legacy --line on flag enables Studio and messaging participation.
+
+```sh
+./synedria agent add Local --adapter chat --endpoint http://127.0.0.1:11434/v1/chat/completions --model llama3.2 --role Reviewer --personality Concise --line on
+```
+
+For a remote provider use HTTPS with a complete /chat/completions path and set KAIROS_NAME_KEY in the server environment, replacing NAME with the uppercase profile ID. Keep secrets outside source control. Local HTTP only permits 127.0.0.1 and sends no bearer header. See [provider example](docs/API.md) for trusted local plugins.
+
+## Knowledge and evidence
+
+`./synedria ingest notes.txt` imports printable UTF-8 up to 64 KB as reviewable kb.* fragments. Review in 專案記憶. Only approved, current project items appear in search. Ingestion is local owner input, not verified attribution. Reimporting changed documents creates new keys. Revoke old fragments manually. `./synedria search Oracle` uses a transient FTS5 trigram index and substring fallback. Meeting selection separately uses lexical relevance, up to five memories and 1,200 characters. Review the actual list before confirming. Candidate approval uses version checks and an atomic event log.
+
+For [M4]「verbatim quote」-style references, the audit matches at least eight exact characters against injected M4. No automatic web lookup, factual entailment, completeness check or hallucination guarantee. `./synedria compare ID1 ID2` creates a local human grading kit for completed meetings with identical questions. [Regression case](REGRESSION.md).
+
+## Optional connectors
+
+Bind a verified owner while stopped using `./synedria link-line`. Then `./synedria serve --live --line` runs the messaging service alongside Studio. Publish only the required webhook paths through a separately managed reverse proxy. For OpenAB install your own Switchboard, configure the kairos-lab room on loopback 8790 and store the room key at config/secrets-room.key in the data root with mode 600. Add --openab to a live server. When disabled, published means local persistence. See [channels](CHANNELS.md) for experimental additional platforms.
+
+## Docker demo
+
+```sh
+docker compose up --build -d
+docker compose exec studio ./synedria token
+docker compose down
+```
+
+Run the last command only after use. Data lives in a named volume. The container recipe targets local demo or compatible HTTP providers, with only host loopback port 8891 published. Host CLI binaries, accounts, and host loopback services are not inside the container. Do not expose Studio publicly.
+
+## Development
+
+Run ./tests.sh and node --check app/app.js. Discord verification optionally needs cryptography. The workflow defines Linux and macOS tests plus a Docker smoke job. See [architecture](docs/ARCHITECTURE.md) and [release notes](CHANGELOG.md). The supported entry point is ./kairos. Historical filenames remain for schema compatibility. Do not run old entry points directly.
+
+Apache-2.0 for original project code. Third-party models, CLIs, OpenAB, operating systems and cloud services are separately distributed and subject to their own terms.

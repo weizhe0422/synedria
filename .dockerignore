@@ -1,0 +1,17 @@
+**
+!app/
+!app/*.py
+!app/*.html
+!app/*.js
+!app/*.css
+!app/teams.json
+!app/defaults/
+!app/defaults/*.json
+!kairos
+!LICENSE
+!NOTICE
+**/__pycache__/
+**/.env*
+!synedria
+!app/synedria.svg
+!app/owl-icon.svg

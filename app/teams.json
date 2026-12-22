@@ -1,0 +1,5 @@
+[
+ {"name":"工程審查","mode":"圓桌","agents":["Codex","Claude","Grok","Gemini"],"brief":"交付可重現的反例、驗收條件和回退方案。"},
+ {"name":"產品決策","mode":"快議","agents":["Gemini","Claude","Grok"],"brief":"比較使用路徑、限制與最小可行方案。"},
+ {"name":"事故研判","mode":"辯論","agents":["Claude","Codex","Gemini","Grok"],"brief":"提出競爭假設、易失證據與最小診斷步驟，不執行任何操作。"}
+]
