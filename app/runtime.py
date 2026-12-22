@@ -10,7 +10,7 @@ local_only=os.environ.get('SYNEDRIA_LOCAL_ONLY','0')=='1'
 bind='127.0.0.1'
 port=8791
 def service():
-    return {'version':'2.2.0','mode':mode,'local_only':local_only,'openab':room,'line':notify}
+    return {'version':'2.4.0','mode':mode,'local_only':local_only,'openab':room,'line':notify}
 def identity(uid):
     return 'local' if uid=='local-owner' and mode!='legacy' else 'line'
 prefs={}

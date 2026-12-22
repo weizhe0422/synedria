@@ -70,8 +70,8 @@ def local(uid):
 
 def main():
     os.umask(0o077)
-    ap=argparse.ArgumentParser(prog='synedria',description='Synedria 2.2.0 • Private AI council')
-    ap.add_argument('--version',action='version',version='2.2.0')
+    ap=argparse.ArgumentParser(prog='synedria',description='Synedria 2.4.0 • Private AI council')
+    ap.add_argument('--version',action='version',version='2.4.0')
     sub=ap.add_subparsers(dest='cmd',required=True)
     for cmd in ('init','restore','demo','serve','recover'):
         a=sub.add_parser(cmd)
@@ -84,7 +84,7 @@ def main():
             a.add_argument('--openab',action='store_true')
         if cmd=='recover':a.add_argument('sid')
     for cmd in ('setup','start','status','token','rotate','snapshot','link-line','upgrade-cases'):sub.add_parser(cmd)
-    for cmd in ('search','ingest','drill','report','agent','channel','compare'):
+    for cmd in ('seal','unseal','search','ingest','drill','report','agent','channel','compare'):
         sub.add_parser(cmd).add_argument('args',nargs=argparse.REMAINDER)
     a=ap.parse_args()
     need(sys.version_info>=(3,11),'Python 3.11+ required')
@@ -117,6 +117,7 @@ def main():
     if runtime.local_only:
         need(not runtime.notify and not runtime.room,'Local-only mode disables LINE and OpenAB')
     if runtime.notify or runtime.room:need(runtime.mode=='live','External connectors require --live')
+    if a.cmd in ('seal','unseal'):return print(vault.portable(a.cmd,a.args))
     if a.cmd=='init':return fresh(a.project)
     if a.cmd=='restore':
         src=Path(a.snapshot).expanduser().resolve()

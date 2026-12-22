@@ -176,11 +176,11 @@ const caseApi=(kind,fields={})=>api('case',{kind,...fields});
 const caseBox=(id,title)=>'<label for="'+id+'">'+title+'</label><textarea id="'+id+'" maxlength="8000"></textarea>';
 function caseIndex(){
  if(data.schema!==6)return '<section><h2>啟用案件簿</h2><p>先排空任務，停止服務並備份。執行以下指令後重新啟動。</p><pre>./synedria upgrade-cases</pre></section>';
- return '<div class="split"><section><h2>建立案件</h2><p>貼上已去識別的現象或紀錄。第一行用作標題，儲存後只能追加更正。</p>'+attachment()+caseBox('caseText','第一份證據')+btn('caseNew','儲存到本機','primary')+'</section><section><h2>案件簿</h2><div id="caseList"></div></section></div>';
+ return '<div class="split"><section><h2>建立案件</h2><p>貼上已去識別的現象或紀錄。第一行用作標題，儲存後只能追加更正。</p>'+attachment()+caseBox('caseText','第一份證據')+btn('caseNew','儲存到本機','primary')+'</section><section><h2>案件簿</h2><div class="actions"><input id="caseQuery" maxlength="160" placeholder="搜尋舊案、證據、決策鍵及經驗">'+btn('caseFind','搜尋')+btn('caseDue','待複審')+'</div><small>僅供本人比對，搜尋結果不會傳給模型。</small><div id="caseList"></div></section></div>';
 }
-async function loadCases(){
- const rows=await caseApi('list');
- if($('#caseList'))$('#caseList').innerHTML=rows.map(r=>'<button class="job" data-cmd="caseOpen:'+esc(r.id)+'"><small>'+esc(r.id)+' · '+r.rev+' 筆</small><span class="cut">'+esc(r.title)+'</span></button>').join('')||'尚無案件';
+async function loadCases(mode=''){
+ const rows=(await caseApi('list',{query:mode==='caseFind'?$('#caseQuery').value:''})).filter(r=>mode!=='caseDue'||r.flags.length);
+ if($('#caseList'))$('#caseList').innerHTML=rows.map(r=>'<button class="job" data-cmd="caseOpen:'+esc(r.id)+'"><small>'+esc(r.id)+' · '+r.rev+' 筆</small><span class="cut">'+esc(r.title)+'</span>'+r.flags.map(f=>'<small>'+tag('複審',true)+' '+esc(f)+'</small>').join('')+'</button>').join('')||'查無案件';
 }
 let currentCase;
 function attachment(id="caseFile"){
@@ -202,26 +202,53 @@ async function openCase(id){
  const rows=await caseApi('read',{id});
  if(!rows.length)throw Error('找不到案件');
  currentCase={id,rev:rows.at(-1).rev,rows};
+ const state=await caseApi('review',{id,rev:currentCase.rev});
+ const reviewPanel=state.decision?'<section><h3>決策 #'+state.decision+' · '+esc(state.due||'未排定複審')+'</h3>'+state.flags.map(f=>'<p>'+tag('待確認',true)+' '+esc(f)+'</p>').join('')+state.progress.map(i=>'<p>'+tag(i.verdict)+' '+esc(i.id+' '+caseLabels[i.kind]+' · '+i.text)+(i.evidence?'　依據 #'+i.evidence:'')+'</p>').join('')+'</section>':'';
+ const select='<details><summary>組合證據 · 最多 8 份</summary>'+rows.filter(r=>r.kind==='evidence').map(r=>'<label><input type="checkbox" class="packetRef" value="'+r.rev+'"> #'+r.rev+' '+esc(r.filename||r.text.slice(0,55))+'</label>').join('')+btn('casePacket','預覽行號與內容','primary')+'</details>';
  const timeline=rows.slice(1).reverse().map(r=>'<div class="sub"><small>#'+r.rev+'　'+caseLabels[r.kind]+'　'+esc(r.time)+'</small>'+
  (r.filename?'<p>'+esc(r.filename)+'</p>':'')+
  (r.sha256?'<details><summary>內容 SHA-256</summary><code>'+esc(r.sha256)+'</code></details>':'')+
  (r.cutoff?'<p>重演至 '+esc(r.cutoff)+' · #'+esc(r.evidence.join(', #'))+'</p>':'')+
- (r.retired?.length?'<p>本版移除 '+esc(r.retired.join(', '))+'</p>':'')+
+ (r.key?'<p>決策鍵 '+esc(r.key)+'</p>':'')+(r.retired?.length?'<p>本版移除 '+esc(r.retired.join(', '))+'</p>':'')+
  (r.known?'<p>發生 '+esc(r.occurred||'未知')+'　得知 '+esc(r.known)+'</p>':'')+
  (r.supersedes?'<p>取代決策 #'+r.supersedes+'</p>':'')+
  (r.verdict?'<p>'+esc(r.target||'全案')+' · '+esc(r.verdict)+' · 依據 #'+r.evidence+'</p>':'')+
  '<pre>'+esc(r.text)+'</pre>'+(r.test?'<p>驗證方式　'+esc(r.test)+'</p>':'')+(r.lesson?'<p>經驗　'+esc(r.lesson)+'</p>':'')+
  (r.items||[]).map(i=>'<p>'+esc(i.id)+' · '+caseLabels[i.kind]+'　'+esc(i.text)+'</p>').join('')+
- (r.kind==='meeting'?btn('read:'+r.text,'查看發言'):r.kind==='evidence'?btn('caseMeet:'+r.rev,'用這份證據盲評'):'')+'</div>').join('');
- popup(rows[0].title,'<small>'+esc(id)+' · 查閱回饋 '+rows.filter(r=>r.kind==='reuse').length+' 次</small><div class="actions">'+btn('caseReplay','依時間重演','primary')+['evidence','hypothesis','decision','outcome','reuse'].map(k=>btn('caseForm:'+k,caseLabels[k])).join('')+'</div>'+timeline);
+ (r.kind==='meeting'?btn('read:'+r.text,'查看發言')+btn('caseSources:'+r.text,'核對引文'):r.kind==='evidence'?btn('caseMeet:'+r.rev,'用這份證據盲評'):'')+'</div>').join('');
+ popup(rows[0].title,'<small>'+esc(id)+' · 查閱回饋 '+rows.filter(r=>r.kind==='reuse').length+' 次</small><div class="actions">'+btn('caseBatch','匯入多份附件')+btn('caseReplay','依時間重演','primary')+['evidence','hypothesis','decision','outcome','reuse'].map(k=>btn('caseForm:'+k,caseLabels[k])).join('')+'</div>'+reviewPanel+select+timeline);
 }
 async function caseAction(op,id){
+ if(op==='caseFind'||op==='caseDue')return loadCases(op);
  if(op==='caseNew'){
    const r=await caseApi('new',{text:$('#caseText').value,filename:$('#caseFile').files[0]?.name});
    $('#caseText').value='';$('#caseFile').value='';await loadCases();return openCase(r.id)
  }
  if(op==='caseOpen')return openCase(id);
  const {id:cid,rev,rows}=currentCase;
+ if(op==='caseBatch')return popup('批次匯入證據','<p>選 1–8 份 UTF-8 記錄，合計最多 16,000 字。先核對檔名與機密資料。得知時間採存入時間。</p><input id="batchFiles" type="file" multiple accept=".txt,.log,.sql,.plan,.md,.csv,.json">'+btn('caseInspect','檢閱檔案')+btn('caseOpen:'+cid,'返回'))
+ if(op==='caseInspect'){
+   const files=Array.from($('#batchFiles').files)
+   if(!files.length||files.length>8||files.some(f=>f.size>32000))throw Error('最多 8 份，每份不超過 32,000 bytes')
+   const batch=await Promise.all(files.map(async f=>({filename:f.name,text:new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())})))
+   if(currentCase.id!==cid||!modal.open)return
+   currentCase.batch=batch
+   return popup('確認證據 · 寫入後不能刪改',batch.map((f,i)=>'<label>'+esc(f.filename)+'</label><textarea class="batchText" maxlength="8000">'+esc(f.text)+'</textarea>').join('')+btn('caseImport','確認追加','primary')+btn('caseOpen:'+cid,'返回'))
+ }
+ if(op==='caseImport'){
+   const files=all('.batchText').map((t,i)=>({filename:currentCase.batch[i].filename,text:t.value}))
+   if(Array.from(files.map(f=>f.text).join('')).length>16000)throw Error('合計超過 16,000 字')
+   await caseApi('batch',{id:cid,rev,files})
+   await loadCases();return openCase(cid)
+ }
+ if(op==='caseSources'){
+   const hits=await caseApi('sources',{id:cid,rev,sid:id});
+   return popup('行號核對',btn('caseOpen:'+cid,'返回案件')+'<p>僅檢查出處是否存在，最多 200 條，每行顯示前 500 字。請自行核對推論。</p>'+(hits.map(h=>'<div class="sub">'+tag(h.ref,h.source===null)+' '+esc(h.who)+'<p>'+esc(h.context)+'</p><pre>'+esc(h.source??'找不到本次證據行')+'</pre></div>').join('')||'沒有可辨識的行號引用'))
+ }
+ if(op==='casePacket'){
+   currentCase.snap=await caseApi('packet',{id:cid,rev,refs:all('.packetRef:checked').map(x=>+x.value)});
+   return caseAction('caseMeet','packet')
+ }
  if(op==='caseReplay'){
    return popup('依時間重演',field('cutoff','截止時間（含時區）',rows[1].time)+'<p>只讀取當時已收錄且已得知的證據。排除決策、歷史記憶與回填結果。預覽不會呼叫模型。</p>'+btn('caseCheck','檢視證據','primary')+btn('caseOpen:'+cid,'返回'))
  }
@@ -231,11 +258,12 @@ async function caseAction(op,id){
  }
  if(op==='caseMeet'){
    const choices=data.agents.filter(a=>a.enabled&&a.line&&(data.environment.mode==='demo'||a.adapter==='chat'));
-   return popup('案件盲評',(id==='replay'?'<pre>'+esc(currentCase.snap.text)+'</pre>':'')+'<p>選三到五個不同後端。首輪不提供歷史記憶與角色，交叉評論才輪派角度。正式執行限地端模式。</p>'+choices.map(a=>'<label><input type="checkbox" class="caseSeat" value="'+esc(a.name)+'"> '+esc(a.name)+'</label>').join('')+(id==='replay'?'': '<label><input type="checkbox" id="caseMemo"> 互評開始時帶入相關核准記憶</label>')+btn('casePreview:'+id,'預覽資料與呼叫次數','primary'))
+   return popup('案件盲評',(['packet','replay'].includes(id)?'<pre>'+esc(currentCase.snap.text)+'</pre>':'')+'<p>選三到五個不同後端。首輪不提供歷史記憶與角色，交叉評論才輪派角度。正式執行限地端模式。</p>'+choices.map(a=>'<label><input type="checkbox" class="caseSeat" value="'+esc(a.name)+'"> '+esc(a.name)+'</label>').join('')+(id==='replay'?'': '<label><input type="checkbox" id="caseMemo"> 互評開始時帶入相關核准記憶</label>')+btn('casePreview:'+id,'預覽資料與呼叫次數','primary'))
  }
  if(op==='casePreview'){
    const seats=all('.caseSeat:checked').map(a=>a.value);
    if(seats.length<3||seats.length>5)throw Error('請選三到五席');
+   if(id==='packet')return command('盲評 @'+seats.join(',')+' '+currentCase.snap.text,{incident:{id:cid,rev,refs:currentCase.snap.refs},memory_budget:$('#caseMemo').checked?'standard':'none'});
    if(id==='replay')return command('盲評 @'+seats.join(',')+' '+currentCase.snap.text,{incident:{id:cid,rev,cutoff:currentCase.snap.cutoff},memory_budget:'none'});
    return command('盲評 @'+seats.join(',')+' '+rows.find(r=>r.rev===+id).text,{incident:{id:cid,rev,evidence:+id},memory_budget:$('#caseMemo').checked?'standard':'none'})
  }
@@ -243,18 +271,22 @@ async function caseAction(op,id){
    let body=id==='reuse'?'':caseBox('text','內容');
    if(id==='evidence')body+=attachment('moreFile')+field('occurred','發生時間（選填，含時區）')+field('known','得知時間（預設現在，如 2026-12-22T14:00+08:00）');
    if(id==='hypothesis')body+=caseBox('test','可以推翻它的測試');
-   if(id==='decision')body+='<p>未變條目沿用編號，改寫會產生新編號。每行一項。</p>'+['assumption','prediction','dissent','refutation'].map(k=>caseBox(k,caseLabels[k])).join('')+'<label><input id="confirmCase" type="checkbox"> 確認鎖定，舊版仍保留。本動作不核准共享記憶。</label>';
+   if(id==='decision')body+=field('key','決策鍵（選填，同鍵異文會提醒）')+field('due','複審時間（選填，含時區）')+'<p>未變條目沿用編號，改寫會產生新編號。每行一項。</p>'+['assumption','prediction','dissent','refutation'].map(k=>caseBox(k,caseLabels[k])).join('')+'<label><input id="confirmCase" type="checkbox"> 確認鎖定，舊版仍保留。本動作不核准共享記憶。</label>';
    if(id==='outcome')body+='<label>回填對象</label><select id="target"><option value="">全案</option>'+rows.flatMap(r=>r.kind==='hypothesis'?[{id:'H'+r.rev,text:r.text}]:(r.items||[])).filter((i,n,a)=>a.findIndex(j=>j.id===i.id)===n).map(i=>'<option value="'+esc(i.id)+'">'+esc(i.id+' '+i.text.slice(0,48))+'</option>').join('')+'</select><label>判定</label><select id="verdict"><option>無法判定</option><option>成立</option><option>排除</option></select><label>依據</label><select id="evidence">'+rows.filter(r=>r.kind==='evidence').reverse().map(r=>'<option value="'+r.rev+'">#'+r.rev+' '+esc(r.text.slice(0,48))+'</option>').join('')+'</select>'+caseBox('lesson','經驗（選填）');
    if(id==='reuse')body+='<label>翻出這個案例後，有改變做法嗎？</label><select id="answer"><option>不確定</option><option>有</option><option>沒有</option></select>';
    popup(caseLabels[id],body+btn('caseSave:'+id,'追加紀錄','primary')+btn('caseOpen:'+cid,'返回'));
    if(id==='decision'){
      const old=rows.slice().reverse().find(r=>r.kind==='decision');
-     if(old){$('#text').value=old.text;for(const i of old.items)$('#'+i.kind).value+=i.text+'\n'}
+     if(old){$('#key').value=old.key||'';$('#text').value=old.text;for(const i of old.items)$('#'+i.kind).value+=i.text+'\n'}
    }
    return
  }
  if(op==='caseSave'){
    const fields=Object.fromEntries(all('dialog textarea, dialog select, dialog input:not([type=checkbox]):not([type=file])').map(n=>[n.id,n.value]));
+   if(id==='decision'&&fields.key.trim()){
+     const conflicts=await caseApi('conflicts',{id:cid,key:fields.key,text:fields.text});
+     if(conflicts.length&&!confirm('同鍵異文，請確認是否仍鎖定？\n'+conflicts.map(r=>r.id+' '+r.text).join('\n')))return
+   }
    if(id==='evidence')fields.filename=$('#moreFile').files[0]?.name;
    if(fields.evidence)fields.evidence=Number(fields.evidence);
    await caseApi(id,{...fields,id:cid,rev,confirm:!!$('#confirmCase')?.checked});

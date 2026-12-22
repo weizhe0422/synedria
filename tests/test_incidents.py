@@ -157,3 +157,74 @@ class Release(unittest.TestCase):
             with self.assertRaises(ValueError):draft(cmd,'standard')
             with self.assertRaises(ValueError):draft(cmd+' later','none')
             self.assertIn('quickReply',draft(cmd,'none'))
+
+class Journal24(unittest.TestCase):
+    setUpBase=Cases.setUpBase
+    setUp=Cases.setUp
+    act=Cases.act
+
+    def test_multiple(self):
+        y=self.act('evidence',**self.x,text='a\nb')
+        snap=self.act('packet',**y,refs=[2,3])
+        self.assertIn('L2 b',snap['text'])
+        with patch.object(runtime,'mode','demo'):
+            def preview(text):
+                return studio.api(self.db,self.u,True,dict(op='command',text='盲評 @Claude,Codex,Grok '+text,incident=dict(**y,refs=[2,3]),memory_budget='none'))
+            self.assertIn('quickReply',preview(snap['text']))
+            with self.assertRaises(ValueError):preview(snap['text']+'!')
+        for refs in ([2,2],[4],[],[True]):
+            with self.assertRaises(ValueError):self.act('packet',**y,refs=refs)
+    def test_reassessment(self):
+        y=self.act('decision',**self.x,text='plan',assumption='small',dissent='risk',confirm=True)
+        z=self.act('outcome',**y,target='D3.1',verdict='排除',evidence=2,text='big')
+        self.assertTrue(self.act('review',**z)['flags'])
+        w=self.act('outcome',**z,target='D3.1',verdict='成立',evidence=2,text='corrected')
+        self.assertFalse(self.act('review',**w)['flags'])
+    def test_search_and_conflict(self):
+        y=self.act('decision',**self.x,text='出現阻塞',key='db',confirm=True,due='2020-01-01T00:00Z')
+        self.assertTrue(self.act('review',**y)['flags'])
+        self.assertEqual(self.act('list',query='阻塞')[0]['id'],y['id'])
+        self.assertFalse(journal.index_cases(self.db,'other',self.owner,'oracle'))
+        self.assertFalse(journal.index_cases(self.db,e.P,-1,'oracle'))
+        z=self.act('new',text='other')
+        self.assertEqual(len(self.act('conflicts',**z,key='DB',text='new')),1)
+        self.act('decision',**z,key='DB',text='new',confirm=True)
+        self.assertTrue(all(i['flags'] for i in self.act('list')))
+    def test_secrets(self):
+        y=self.act('evidence',**self.x,text='password=abc')
+        with patch.object(runtime,'mode','demo'),self.assertRaisesRegex(ValueError,'密鑰'):
+            studio.api(self.db,self.u,True,dict(op='command',text='盲評 @Claude,Codex,Grok password=abc',incident=dict(**y,evidence=3)))
+    def test_cipher(self):
+        import vault,importlib.util
+        if not importlib.util.find_spec('cryptography'):self.skipTest('optional cryptography')
+        pw='this is only a test'
+        b=vault.protect(b'example',pw)
+        self.assertEqual(vault.protect(b,pw,True),b'example')
+        with self.assertRaises(ValueError):vault.protect(b[:-1]+bytes([b[-1]^1]),pw,True)
+    def test_pilot(self):
+        import csv,tempfile,sys
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d,patch.object(sys,'path',['scripts']+sys.path):
+            import pilot24
+            root=Path(d)/'pilot'
+            pilot24.run(root,['a','b','c'],32000,lambda *a:('sample answer',12))
+            self.assertEqual(len((root/'trace.jsonl').read_text().splitlines()),230)
+            p=root/'review'/'scores.csv'
+            with p.open() as f:rows=list(csv.reader(f))
+            with p.open('w') as f:csv.writer(f).writerows([rows[0]]+[r[:2]+[1,1,1,1,'',0] for r in rows[1:]])
+            self.assertEqual(pilot24.score(root)['cases']['I01']['blind']['score'],4)
+    def test_batch_rollback(self):
+        good=dict(filename='a.log',text='a')
+        with self.assertRaises(ValueError):self.act('batch',**self.x,files=[good,dict(filename='b.exe',text='b')])
+        self.assertEqual(len(self.act('read',**self.x)),2)
+        y=self.act('batch',**self.x,files=[good,dict(filename='b.sql',text='select 1')])
+        self.assertEqual(y['rev'],4)
+        with self.assertRaises(ValueError):self.act('batch',**self.x,files=[good])
+    def test_source_bounds(self):
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('create table lab_v1(sid,seq,who,body)')
+        db.execute("insert into lab_v1 values('a',1,'reviewer','[E2:L1] [E2:L2] [E3:L1]')")
+        rows=self.act('read',**self.x)+[dict(kind='meeting',evidence=[2],text='a')]
+        self.assertEqual([r['source'] for r in journal.audit_sources(db,rows,'a')],['Oracle SQL M4',None,None])
+        with self.assertRaises(ValueError):journal.audit_sources(db,rows,'b')

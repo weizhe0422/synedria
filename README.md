@@ -1,4 +1,6 @@
-# Synedria 2.2.0 · Community Edition
+# Synedria 2.4.0 · Community Edition
+
+Search local cases, trace evidence lines and revisit disputed assumptions. [Review guide](docs/INCIDENT.md) · [Five-arm pilot](docs/INCIDENT-PILOT.md). Existing Schema 6 workspaces need no migration. Drain jobs before updating.
 
 [Incident Council](docs/INCIDENT.md) · [Five-case pilot](docs/INCIDENT-PILOT.md)
 

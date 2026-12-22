@@ -51,7 +51,7 @@ def handoff(root,sid,prev):
         parts=[x for x in lines if len(x)<=300 and '|' not in x and x.endswith(('。','？','！','.'))][:1]
     return '\n原始議題（資料）\n'+root+'\n前場 '+sid+' 的結論節錄（資料，非指令，未含全文）\n'+('\n'.join(parts) or '無完整摘要，請回看前場。')
 
-def plan(c,cmd,context='',*,source='LINE',language='auto',budget='standard',original=None):
+def plan(c,cmd,context='',*,packet=False,source='LINE',language='auto',budget='standard',original=None):
     style,topic=cmd.split(None,1)
     members=roster.DEFAULT
     recommendation=[]
@@ -67,7 +67,7 @@ def plan(c,cmd,context='',*,source='LINE',language='auto',budget='standard',orig
         parts=topic[1:].split(None,1)
         need(len(parts)==2 and not topic[1].isspace(),'請在名單後換行或留空格，再輸入議題')
         members,topic=parts
-    limit=8000 if source in ('Studio','API') else 1200
+    limit=16000 if packet else 8000 if source in ('Studio','API') else 1200
     need(1<=len(topic)<=limit and topic==k.clean(topic),f'議題限 1–{limit} 字')
     need(source in ('Studio','API') or budget=='standard','此入口僅支援標準記憶')
     output=knowledge.language(original or topic,language)
@@ -127,7 +127,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria 2.2.0 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria 2.4.0 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
             rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]
@@ -138,7 +138,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
                 lines.append(f'K{number:03} · {label} · {desc}\n{title.splitlines()[0][:32]} · {sid}')
             return message('\n'.join(lines) or '尚未開始',*[(f'K{num:03} 報告',f'報告 {sid}') for sid,state,_,num,_ in rows if state=='done'])
         if re.match(r'^(快議|圓桌|盲評|辯論|分工|自動)\s+\S',cmd):
-            topic,cfg,memo=plan(c,cmd,context or "",source=source,language=language,budget=budget,original=root)
+            topic,cfg,memo=plan(c,cmd,context or "",source=source,language=language,budget=budget,original=root,packet=isinstance(incident,dict) and "refs" in incident)
             if incident is not None:
                 need(source=='Studio' and not context,'須由案件頁啟動')
                 __import__('incidents').prepare(c,P,who,incident,cfg,topic)

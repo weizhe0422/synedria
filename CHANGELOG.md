@@ -1,3 +1,11 @@
+# 2.4.0 · Decision review
+
+- Review due dates, disputed assumptions, predictions, dissent and refutation conditions. Compare same-key decisions across cases and search local history.
+- Batch up to eight excerpts, review numbered evidence and trace [E2:L3] citations. Sensitive patterns block incident previews.
+- Run a five-arm synthetic pilot against loopback models, blind-grade papers and export paired results.
+- Export and verify encrypted copies of snapshots with the optional cryptography package. Existing backups remain plaintext.
+- Includes planned 2.2.1 and 2.3 work in one release. No schema bump. Finish active jobs before switching versions.
+
 # 2.2.0 · Incident Council
 
 - Optional Schema 6 incident journal with verified migration, linked meetings, hypotheses and per-item outcomes.

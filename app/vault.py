@@ -66,3 +66,58 @@ def restore(src):
             k.FILE.unlink()
             raise
     print('RESTORE PASS · 將舊機維持停寫，新機請先以預演確認帳號與通知')
+
+# Portable encrypted export of a verified snapshot. No automatic deletion of originals.
+def protect(data,password,decrypt=False):
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+        from cryptography.exceptions import InvalidTag
+    except ImportError:
+        raise ValueError('Install cryptography in the launcher Python environment')
+    need(len(password)>=14,'Use at least 14 characters')
+    magic=b'SYN24\x01'
+    if decrypt:need(data.startswith(magic) and len(data)>=50,'Unknown archive')
+    header=data[:34] if decrypt else magic+os.urandom(28)
+    key=Scrypt(salt=header[6:22],length=32,n=2**16,r=8,p=1).derive(password.encode())
+    cipher=AESGCM(key)
+    try:
+        if decrypt:return cipher.decrypt(header[22:],data[34:],header)
+        return header+cipher.encrypt(header[22:],data,header)
+    except InvalidTag:raise ValueError('Wrong passphrase or modified archive') from None
+
+def transfer(mode,source,destination,password):
+    import io,zipfile,re
+    src=Path(source).expanduser()
+    dst=Path(destination).expanduser()
+    need(not dst.exists() and not dst.is_symlink(),'Choose an unused destination')
+    if mode=='seal':
+        inspect(src)
+        buf=io.BytesIO()
+        with zipfile.ZipFile(buf,'w') as z:
+            for path in [src/'manifest.json',src/'kairos.db',*(src/'agents').glob('*.json')]:
+                need(not path.is_symlink() and buf.tell()+path.stat().st_size<256*1024**2,'Invalid or oversized snapshot')
+                z.write(path,str(path.relative_to(src)))
+        sealed=protect(buf.getvalue(),password)
+        with dst.open('xb') as f:f.write(sealed)
+        return dst
+    need(mode=='unseal' and src.stat().st_size<=257*1024**2,'Invalid or oversized archive')
+    raw=protect(src.read_bytes(),password,True)
+    with tempfile.TemporaryDirectory(dir=dst.parent) as tmp,zipfile.ZipFile(io.BytesIO(raw)) as z:
+        root=Path(tmp)/'copy'
+        (root/'agents').mkdir(parents=True)
+        for item in z.infolist():
+            name=item.filename
+            need(item.compress_type==zipfile.ZIP_STORED and re.fullmatch(r'kairos\.db|manifest\.json|agents/[^/\\]+\.json',name),'Unexpected entry')
+            with (root/name).open('xb') as f:f.write(z.read(item))
+        inspect(root)
+        root.rename(dst)
+    return dst
+
+def portable(mode,args):
+    from getpass import getpass
+    import sys
+    need(len(args)==2 and sys.stdin.isatty(),'Use seal or unseal SOURCE NEW_DEST in a terminal')
+    pw=getpass('Snapshot passphrase: ')
+    if mode=='seal':need(pw==getpass('Repeat passphrase: '),'Mismatch')
+    return transfer(mode,*args,pw)
