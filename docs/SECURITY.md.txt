@@ -1,0 +1,9 @@
+# Security model
+
+Use with a single trusted OS account. Studio is a private administrative console. Keep 8891 on loopback. Do not expose the token, logs, profiles, transcripts, artifacts, backups, Studio or debug output. Never put private data in a public issue. Enable private vulnerability reporting at repository creation and use it for sensitive findings. Until that channel exists, disclose privately to the maintainer.
+
+The bearer token permits local changes and confirmations. Print only on a trusted terminal. Rotate with ./synedria rotate. Use TLS and authentication outside the app if any private access proxy is introduced. Only the separate webhook listener should be routed for messaging. On Docker, the service listens on the container network and is mapped to host loopback. Do not attach untrusted containers to this network.
+
+Demo simulates providers. Database edits and approvals are real. Use a separate root for experiments. In live mode, prompts, skills, related approved excerpts and discussion can leave the host. Third-party CLIs may use their own accounts, configurations and permissions. Some expose input via argv. Natural language restrictions cannot enforce technical isolation. Use an isolated account, restricted host permissions and trusted tools. Do not provide untrusted plugins. They run arbitrary local Python with account permissions. Use only approved endpoints. No automatic fact-checking or hard monetary cap is provided.
+
+Local data is not encrypted by the application. Use disk encryption and protected off-device backups. LINE credentials use owner-only plaintext files. Never commit real data, plugins with secrets, or environment settings. Check provider contracts, applicable employer IP obligations and redistribution rights before publishing. No remote telemetry is built into the default demo. No third-party security audit has been performed.

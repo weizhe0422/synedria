@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synedria · Open Benchmark</title><link rel="stylesheet" href="style.css?v=21"><link rel="icon" href="owl-icon.svg"></head>
+<body class="bench"><header><div class="bar wrap"><a class="brand" href="./"><img src="synedria.svg" width="42" alt="">Synedria</a><button id="lang">繁中</button></div></header>
+<main class="wrap part"><div class="eyebrow">SYNEDRIA / OPEN BENCHMARK　01</div>
+<h2 data-zh="讓同一道題，檢驗不同的答案。">Same question. Blind review.</h2>
+<p data-zh="三個合成工程案例。尚未發表跨模型排名。請固定語言、輸入、工具權限與預算，另記模型版本、費用及耗時。">Three synthetic cases. No model rankings published. Fix language, input, tools and budget. Record versions, cost and latency separately.</p>
+<details><summary data-zh="離線工程檢查 · 3/3 通過 · 零模型呼叫">Offline engineering checks · 3/3 passed · zero model calls</summary><p data-zh="檢查前場問題延續、100 次 ABA 拒絕及廠別基準記憶選取。使用合成資料，未實際部署或測量模型準確度。下載原始碼後執行 python3 scripts/benchmark.py。">Prompt continuity, 100 stale approvals rejected, and site-specific memory selection. Synthetic fixtures only. No deployments or model accuracy scores. Run python3 scripts/benchmark.py in the source tree.</p><a href="Synedria-2.1.0.zip">Source ZIP ↗</a> · <a href="COUNCIL.md.txt">Protocol ↗</a></details>
+<div id="cases"></div><section><h3 id="q"></h3><button id="copy"></button> <button id="download" data-zh="下載三題與規準">Download cases + rubric</button><details><summary data-zh="評分規準">Rubric</summary><p id="criteria"></p></details></section>
+<div id="input"><h3 data-zh="貼入 2–4 份去識別化答案">Paste 2–4 de-identified answers</h3>
+<p data-zh="只用公開測試內容。請出題人另存編號與來源，洗牌後交給另一人評分。文風可能透露作者。評分在此頁執行，無需 API 金鑰。">Use public test data only. Keep a private input key and hand the shuffled page to a second reviewer. Style can reveal authors. Scoring runs in this page without API keys.</p>
+<div class="answers"><textarea placeholder="#1" aria-label="1"></textarea><textarea placeholder="#2" aria-label="2"></textarea><textarea placeholder="#3" aria-label="3"></textarea><textarea placeholder="#4" aria-label="4"></textarea></div>
+<button id="begin" data-zh="洗牌並開始盲評">Shuffle answers</button><p id="err"></p></div>
+<div hidden id="review"><h3 data-zh="每項一分，否決則本題零分">One point per check. A veto scores zero.</h3>
+<div id="papers"></div><p id="notice" aria-live="polite"></p><button id="finish" data-zh="揭曉編號與得分">Reveal scores</button><button hidden id="export" data-zh="匯出評分 JSON">Export grades</button> <button id="reset" data-zh="清空重來">Reset</button></div>
+</main><script src="benchmark.js?v=21"></script></body></html>

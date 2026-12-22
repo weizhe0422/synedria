@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 420 420" role="img" aria-label="Synedria · Night Owl">
+  <defs>
+    <linearGradient id="brow" x1="0" x2="1" y1="0" y2=".5">
+      <stop stop-color="#f40588"/><stop offset=".45" stop-color="#ff449f"/><stop offset=".77" stop-color="#ff9cd7"/><stop offset="1" stop-color="#fa317e"/>
+    </linearGradient>
+    <linearGradient id="wing" x1=".05" x2=".95" y1="0" y2=".1">
+      <stop stop-color="#d589ff"/><stop offset=".42" stop-color="#ad39ec"/><stop offset="1" stop-color="#6615aa"/>
+    </linearGradient>
+    <linearGradient id="cheek" x1=".03" x2=".98" y1=".4" y2=".8">
+      <stop stop-color="#be36ec"/><stop offset=".52" stop-color="#ff37aa"/><stop offset="1" stop-color="#bd1569"/>
+    </linearGradient>
+    <linearGradient id="tail" x1=".4" x2=".7" y1="1" y2=".15">
+      <stop stop-color="#ff7ad4"/><stop offset="1" stop-color="#82104e"/>
+    </linearGradient>
+    <linearGradient id="beak"><stop stop-color="#ff546c"/><stop offset=".48" stop-color="#ffe3dc"/><stop offset=".52" stop-color="#ff8ba3"/><stop offset="1" stop-color="#e6409c"/></linearGradient>
+    <radialGradient id="eye" cx=".5" cy=".66" r=".63"><stop stop-color="#ffdbff"/><stop offset=".39" stop-color="#ff32a6"/><stop offset="1" stop-color="#700a65"/></radialGradient>
+    <g id="half">
+      <path fill="#160d26" d="M7 209Q7 180 75 108L191 160L210 209L191 252L181 290L117 300L34 268Q7 255 7 209"/>
+      <path fill="url(#tail)" d="M102 298L147 316L87 382Z"/>
+      <path fill="url(#wing)" d="M6 240V207Q5 173 43 135L74 105L126 137Q78 145 37 194Z"/>
+      <path fill="#471068" d="M32 203Q42 170 74 157L63 183L66 244L38 237Z"/>
+      <path fill="url(#cheek)" d="M6 213Q10 181 66 148Q28 181 66 236L155 267Q193 281 192 324L191 337L41 289Q6 277 6 240Z"/>
+      <path fill="url(#eye)" d="M84 150Q80 215 120 219Q162 221 166 171L125 147Z"/>
+      <path fill="#ec1589" d="M85 155L99 198L119 177L101 151Z"/>
+      <path fill="#ac145e" d="M99 198L123 207L119 177Z"/>
+      <path fill="#ff75bb" d="M99 198L123 207L120 219Z"/>
+      <path fill="#ff3ca2" d="M123 207L150 207L136 181Z"/>
+      <path fill="#a10b59" d="M136 181L150 207L162 187Z"/>
+      <path fill="#ffc2fa" d="M122 159L139 180L122 201L104 179Z"/>
+      <path fill="white" d="M122 160L126 175L138 180L126 183L122 199L118 184L105 179L118 176Z"/>
+      <path fill="#851041" d="M173 168L178 232L195 250L210 209Z"/>
+      <path fill="url(#brow)" d="M3 37L140 104Q204 134 210 209Q177 164 55 113Q39 106 31 92Z"/>
+      <path fill="#ffb8d3" opacity=".65" d="M3 37L140 104Q201 133 208 196Q198 134 135 104Z"/>
+    </g>
+    <linearGradient id="brow2" x1="0" x2="1" y1="0" y2=".5">
+      <stop stop-color="#ee168c"/><stop offset=".45" stop-color="#ff58b2"/><stop offset=".77" stop-color="#ffaadf"/><stop offset="1" stop-color="#eb338e"/>
+    </linearGradient>
+    <linearGradient id="wing2" x1=".05" x2=".95" y1="0" y2=".1">
+      <stop stop-color="#d58eff"/><stop offset=".42" stop-color="#be51fc"/><stop offset="1" stop-color="#7c1bc0"/>
+    </linearGradient>
+    <linearGradient id="cheek2" x1=".03" x2=".98" y1=".4" y2=".8">
+      <stop stop-color="#d660ff"/><stop offset=".52" stop-color="#a642ed"/><stop offset="1" stop-color="#8128cb"/>
+    </linearGradient>
+    <linearGradient id="tail2" x1=".4" x2=".7" y1="1" y2=".15">
+      <stop stop-color="#c580ff"/><stop offset="1" stop-color="#5f2095"/>
+    </linearGradient>
+    <radialGradient id="eye2" cx=".5" cy=".66" r=".63"><stop stop-color="#f199ff"/><stop offset=".39" stop-color="#db46fd"/><stop offset="1" stop-color="#611074"/></radialGradient>
+    <g id="half2">
+      <path fill="#160d26" d="M7 209Q7 180 75 108L191 160L210 209L191 252L181 290L117 300L34 268Q7 255 7 209"/>
+      <path fill="url(#tail2)" d="M102 298L147 316L87 382Z"/>
+      <path fill="url(#wing2)" d="M6 240V207Q5 173 43 135L74 105L126 137Q78 145 37 194Z"/>
+      <path fill="#471068" d="M32 203Q42 170 74 157L63 183L66 244L38 237Z"/>
+      <path fill="url(#cheek2)" d="M6 213Q10 181 66 148Q28 181 66 236L155 267Q193 281 192 324L191 337L41 289Q6 277 6 240Z"/>
+      <path fill="url(#eye2)" d="M84 150Q80 215 120 219Q162 221 166 171L125 147Z"/>
+      <path fill="#b329ea" d="M85 155L99 198L119 177L101 151Z"/>
+      <path fill="#701ba0" d="M99 198L123 207L119 177Z"/>
+      <path fill="#e18cff" d="M99 198L123 207L120 219Z"/>
+      <path fill="#ba4dff" d="M123 207L150 207L136 181Z"/>
+      <path fill="#6c1697" d="M136 181L150 207L162 187Z"/>
+      <path fill="#ffc2fa" d="M122 159L139 180L122 201L104 179Z"/>
+      <path fill="white" d="M122 160L126 175L138 180L126 183L122 199L118 184L105 179L118 176Z"/>
+      <path fill="#851041" d="M173 168L178 232L195 250L210 209Z"/>
+      <path fill="url(#brow2)" d="M3 37L140 104Q204 134 210 209Q177 164 55 113Q39 106 31 92Z"/>
+      <path fill="#ffb8d3" opacity=".65" d="M3 37L140 104Q201 133 208 196Q198 134 135 104Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#half"/>
+  <use xlink:href="#half2" transform="translate(420 0) scale(-1 1)"/>
+  <path fill="url(#beak)" d="M210 208L240 237Q218 252 210 293Q202 252 180 237Z"/>
+</svg>
