@@ -37,6 +37,10 @@ def inspect():
         elif path in ("synedria", "install.sh", "kairos", "tests.sh", "scripts/check.sh") and index[path][0] != "100755":
             errors.append((path, "needs executable mode"))
     for path, (mode, oid) in index.items():
+        if path == "docs/Synedria-2.2.0.zip" and mode == "100644":
+            import hashlib
+            if hashlib.sha256(git("cat-file", "blob", oid)).hexdigest() == "df19ee5b2d87b2ffcbb17430337f5eb90c6e92ff1085052cc9fd4a5458199ab4":
+                continue
         if path == "docs/Synedria-2.1.0.zip" and mode == "100644":
             import hashlib
             if hashlib.sha256(git("cat-file", "blob", oid)).hexdigest() == "9a0ccb1e1d8fbd6d8c5e793299b518be8a5f3c4aa93085bbefdcb786911c5a52":
