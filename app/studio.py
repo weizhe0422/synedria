@@ -26,11 +26,12 @@ def state(c,uid,live):
         version=k.revision(c,(e.P,'project',key)),expected=rev) for i,key,b,o,s,u,r,base,by,at,rev in
         c.execute("select id,fact_key,content,origin,status,valid_until,source_ref,supersedes,reviewed_by,reviewed_at,expected_revision from memories where project=? and scope='project' order by id desc",(e.P,))]
     snaps=[dict(name=d.name,ts=int(d.stat().st_mtime)) for d in vault.latest()[:8]]
-    return dict(preferences=runtime.prefs,templates=__import__('extension').templates(),environment=runtime.service(),agents=agents,jobs=jobs,meetings=meetings,memories=memories,backups=snaps,live=live,project=e.P)
+    return dict(schema=c.execute('pragma user_version').fetchone()[0],preferences=runtime.prefs,templates=__import__('extension').templates(),environment=runtime.service(),agents=agents,jobs=jobs,meetings=meetings,memories=memories,backups=snaps,live=live,project=e.P)
 def api(c,uid,live,x):
     import session
     owner=g.owner(c,runtime.identity(uid),uid)
     op=x['op']
+    if op=='case':return __import__('incidents').api(c,e.P,owner,x)
     if op=='panel':return session.panel(c,e.P,owner,x['id'])
     if op=='control':return session.control(c,e.P,owner,x)
     if op=='state':return state(c,uid,live)
@@ -41,7 +42,8 @@ def api(c,uid,live,x):
     if op=='audit':return __import__('public_api').dispatch(c,uid,live,x)
     if op=='search':return __import__('extension').search(c,e.P,x['query'])
     if op=='choose':return teams.suggest(x['topic'],int(x['limit']))
-    if op=='command':return e.handle(c,uid,'studio:'+secrets.token_hex(16),x['text'],live,'Studio')
+    if op=='command':return e.handle(c,uid,'studio:'+secrets.token_hex(16),x['text'],live,'Studio',
+        parent=x.get('parent'),incident=x.get('incident'),language=x.get('language','auto'),budget=x.get('memory_budget','standard'))
     if op=='backup':return str(vault.snapshot())
     with line.lock('.chair.lock',wait=.3):
         if op=='decision':return session.decision(c,e.P,owner,x)
@@ -91,7 +93,7 @@ def server(uid,live,port=8791):
             try:
                 need(self.headers.get_content_type()=='application/json','格式錯誤')
                 n=int(self.headers.get('Content-Length','0'))
-                need(0<n<=32000,'輸入太長')
+                need(0<n<=131072,'輸入太長')
                 data=json.loads(self.rfile.read(n))
                 with e.db() as c:
                     if self.path=='/api/v2':

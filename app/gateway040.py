@@ -31,7 +31,9 @@ def transaction(c):
         yield
 
 def check(c):
-    need(c.execute('pragma user_version').fetchone()==(5,), '需要 Schema 5')
+    v=c.execute('pragma user_version').fetchone()[0]
+    need(v in (5,6),'需要 Schema 5 或 6')
+    if v==6:__import__('incidents').check(c)
     for table,cols in DDL.items():
         need(c.execute("select sql from sqlite_master where type='table' and name=?",(table,)).fetchone()==(f'CREATE TABLE {table}({cols})',),f'{table} 結構不符')
     need(c.execute("select sql from sqlite_master where name='single_call'").fetchone()==(INDEX,), '缺少執行限制')
@@ -52,6 +54,7 @@ def migrate(k,c,sig,inject=None):
 def rollback(k,c,sig):
     with transaction(c):
         check(c)
+        need(c.execute("pragma user_version").fetchone()==(5,), "Only Schema 5 may roll back")
         need(k.digest(c,4)==sig,'七表已有異動，停止回退')
         for table in DDL:
             need(not c.execute(f'select 1 from {table} limit 1').fetchone(),'閘道已有資料，停止回退')

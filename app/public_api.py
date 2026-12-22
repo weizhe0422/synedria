@@ -26,7 +26,7 @@ def dispatch(c,uid,live,x):
         else:
             need(re.fullmatch('[0-9a-f]{10}',x['code']),'Invalid confirmation code')
             cmd=('確認 ' if op=='confirm' else '取消 ')+x['code']
-        r=e.handle(c,uid,'api2:'+key,cmd,live,'API')
+        r=e.handle(c,uid,'api2:'+key,cmd,live,'API',language=x.get('language','auto'),budget=x.get('memory_budget','standard'))
         if r is None:return {'duplicate':True}
         result={'duplicate':False,'text':r['text']}
         if op=='draft' and 'quickReply' in r:result['code']=r['quickReply']['items'][0]['action']['data'].split()[-1]

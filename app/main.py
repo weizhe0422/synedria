@@ -70,8 +70,8 @@ def local(uid):
 
 def main():
     os.umask(0o077)
-    ap=argparse.ArgumentParser(prog='synedria',description='Synedria 2.1.0 • Private AI council')
-    ap.add_argument('--version',action='version',version='2.1.0')
+    ap=argparse.ArgumentParser(prog='synedria',description='Synedria 2.2.0 • Private AI council')
+    ap.add_argument('--version',action='version',version='2.2.0')
     sub=ap.add_subparsers(dest='cmd',required=True)
     for cmd in ('init','restore','demo','serve','recover'):
         a=sub.add_parser(cmd)
@@ -83,7 +83,7 @@ def main():
             a.add_argument('--line',action='store_true')
             a.add_argument('--openab',action='store_true')
         if cmd=='recover':a.add_argument('sid')
-    for cmd in ('setup','start','status','token','rotate','snapshot','link-line'):sub.add_parser(cmd)
+    for cmd in ('setup','start','status','token','rotate','snapshot','link-line','upgrade-cases'):sub.add_parser(cmd)
     for cmd in ('search','ingest','drill','report','agent','channel','compare'):
         sub.add_parser(cmd).add_argument('args',nargs=argparse.REMAINDER)
     a=ap.parse_args()
@@ -113,6 +113,9 @@ def main():
     runtime.port=getattr(a,'port',None)
     if runtime.port is None:runtime.port=runtime.prefs.get('port',8891)
     need(1024<=runtime.port<=65535 and runtime.port not in (8787,8790),'Invalid Studio port')
+    need(os.getenv('SYNEDRIA_LOCAL_ONLY','0') in ('0','1'),'SYNEDRIA_LOCAL_ONLY must be 0 or 1')
+    if runtime.local_only:
+        need(not runtime.notify and not runtime.room,'Local-only mode disables LINE and OpenAB')
     if runtime.notify or runtime.room:need(runtime.mode=='live','External connectors require --live')
     if a.cmd=='init':return fresh(a.project)
     if a.cmd=='restore':
@@ -131,6 +134,14 @@ def main():
     if a.cmd=='link-line':return link()
     if a.cmd=='agent':return roster.manage(a.args)
     if a.cmd=='channel':return __import__('channels').configure(a.args[0],a.args[1:]==['remove'])
+    if a.cmd=='upgrade-cases':
+        with line.lock('.line46.lock'),e.db() as c:
+            if c.execute('pragma user_version').fetchone()==(6,):return print('Schema 6 already enabled')
+            backup=vault.snapshot()
+            print('Schema 5 recovery point',backup)
+            with line.lock('.chair.lock'):
+                __import__('incidents').migrate(c,vault.inspect(backup)['digest'])
+            return print('Schema 6 ready')
     if a.cmd=='snapshot':return print(vault.snapshot())
     if a.cmd=='drill':return print(vault.inspect(Path(a.args[0]).expanduser()))
     if a.cmd=='report':return manager.report(a.args[0])
