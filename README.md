@@ -1,11 +1,15 @@
-# Synedria 2.1.0 · Community Edition
+# Synedria 2.2.0 · Community Edition
+
+[Incident Council](docs/INCIDENT.md) · [Five-case pilot](docs/INCIDENT-PILOT.md)
+
+Investigate an incident with independent first answers, replay only the evidence recorded by a cutoff, and track which predictions held up. Run `synedria upgrade-cases` with the service stopped to enable the optional journal.
 
 [Live Council · Decision Memory · Open Benchmark](docs/COUNCIL.md)
 
-[Synedria · Install and explore](https://synedria.weizhe-chang.chatgpt.site/)
+[Synedria · Install and explore](https://weizhe0422.github.io/synedria/)
 
 ```sh
-curl -fsSL https://synedria.weizhe-chang.chatgpt.site/install.sh | sh
+curl -fsSL https://weizhe0422.github.io/synedria/install.sh | sh
 ```
 
 Inspect the installer before running. Start with `~/.local/bin/synedria start`. For a source checkout, follow the instructions below.

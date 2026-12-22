@@ -1,11 +1,15 @@
-# Synedria 2.1.0 社群版
+# Synedria 2.2.0 社群版
+
+[事故案件與重演](docs/INCIDENT.md) · [五題盲評](docs/INCIDENT-PILOT.md)
+
+各席先獨立判斷，再審查其他假設。可回到指定時間點重演，逐條核對預測、異議和實際結果。啟用案件簿前請停止服務，執行 `synedria upgrade-cases`。
 
 [Live Council · Decision Memory · Open Benchmark](docs/COUNCIL.md)
 
-[Synedria · 安裝與指南](https://synedria.weizhe-chang.chatgpt.site/)
+[Synedria · 安裝與指南](https://weizhe0422.github.io/synedria/)
 
 ```sh
-curl -fsSL https://synedria.weizhe-chang.chatgpt.site/install.sh | sh
+curl -fsSL https://weizhe0422.github.io/synedria/install.sh | sh
 ```
 
 可先下載腳本檢閱。安裝後執行 `~/.local/bin/synedria start`。下方為原始碼安裝方式。
