@@ -27,9 +27,9 @@ def violet(s):
 
 def signature():
     if not interactive():
-        return 'Synedria  /  NYX  ·  2.2.0'
+        return 'Synedria  /  NYX  ·  2.4.0'
     return '\n'.join((
-        '  '+accent('▝█▄▄  ')+violet('  ▄▄█▘')+'    '+paint('Synedria','1')+'   /   STUDIO 2.2.0',
+        '  '+accent('▝█▄▄  ')+violet('  ▄▄█▘')+'    '+paint('Synedria','1')+'   /   STUDIO 2.4.0',
         '  '+accent('▐ ◈ ▀▄')+violet('▄▀ ◈ ▌')+'    '+accent('NYX')+'  '+paint('議會夜梟','2'),
         '  '+accent(' ▀▀▄ ▝')+violet('▘ ▄▀▀ '),
     ))
