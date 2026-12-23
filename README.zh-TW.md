@@ -1,4 +1,6 @@
-# Synedria 2.4.0 社群版
+# Synedria 3.0.0 社群版
+
+[3.0 操作指南](docs/OPERATIONS.md) · 決策追蹤、唯讀 MCP、選用 Meta Muse、macOS 登入常駐與加密備份副本。
 
 搜尋舊案、核對證據行號，追蹤前提失效和異議。[複審與加密備份](docs/INCIDENT.md) · [五組盲評](docs/INCIDENT-PILOT.md)。Schema 6 不需遷移，更新前先排空工作。
 
