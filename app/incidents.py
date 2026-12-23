@@ -127,6 +127,10 @@ def api(c,p,o,x):
             need(any(r['kind']=='evidence' and r['rev']==x.get('evidence') for r in rows),'請指定本案證據')
             version=next((r['rev'] for r in reversed(rows) if any(i['id']==target for i in r.get('items',[]))),None)
             data=dict(target=target,decision_revision=version,verdict=x['verdict'],evidence=x['evidence'],text=content(x,'text'),lesson=str(x.get('lesson','')).strip())
+        elif kind=='ack':
+            state=review(rows)
+            need(state.get('flags') and rows[-1].get('flags')!=state['flags'],'No new warning')
+            data=dict(text='已檢視，保留原判斷與證據',decision_revision=state['decision'],flags=state['flags'])
         elif kind=='reuse':
             need(x.get('answer') in ('有','沒有','不確定'),'請選擇回饋')
             data=dict(text=x['answer'])

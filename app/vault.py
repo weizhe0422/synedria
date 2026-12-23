@@ -43,6 +43,7 @@ def scheduled(stop):
     while not stop.is_set():
         try:
             if not any(time.time()-d.stat().st_mtime<3600 for d in latest()):snapshot(True)
+            sync_export()
         except Exception as exc:print('備份未完成',type(exc).__name__,flush=True)
         stop.wait(120)
 def restore(src):
@@ -121,3 +122,32 @@ def portable(mode,args):
     pw=getpass('Snapshot passphrase: ')
     if mode=='seal':need(pw==getpass('Repeat passphrase: '),'Mismatch')
     return transfer(mode,*args,pw)
+
+
+def export_enabled():
+    return (k.ROOT/'private/auto-export.json').is_file()
+
+
+def encrypted_copy(src,settings):
+    key = Path(settings['key'])
+    dest = Path(settings['destination'])
+    need(key.is_file() and not key.is_symlink() and key.stat().st_uid==os.getuid()
+         and not key.stat().st_mode&0o077 and key.stat().st_size<=4096,'Use an owner-only password file')
+    need(dest.is_dir() and dest.resolve()==dest,'Backup destination unavailable')
+    password = key.read_text().rstrip('\r\n')
+    target = dest/('synedria-'+src.name+'.syn')
+    with tempfile.TemporaryDirectory(dir=dest) as tmp:
+        staged = Path(tmp)/'sealed'
+        transfer('seal',src,staged,password)
+        protect(staged.read_bytes(),password,True)
+        with staged.open('rb') as f:os.fsync(f.fileno())
+        os.link(staged,target)
+    return target
+
+
+def sync_export():
+    if not export_enabled():return
+    settings = json.loads((k.ROOT/'private/auto-export.json').read_text())
+    src = latest()[0]
+    target = Path(settings['destination'])/('synedria-'+src.name+'.syn')
+    if not target.exists():encrypted_copy(src,settings)

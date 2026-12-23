@@ -1,6 +1,6 @@
 """Only project-approved, relevant facts may cross participating providers."""
 import re, json, hashlib
-PROFILE='''Kairos 2.4.0。已實作即時逐席檢視、會議暫停、決策簿、動態組隊、角色、文字 API、快議、圓桌、盲評、辯論、分工、離線結構檢查、SQLite Schema 5 與選用的 Schema 6 案件簿、身分與任務佇列、Studio、備份與空白目標還原。核准交易內撤銷舊版、更新候選及記錄事件，active_fact 限制每組 project/scope/fact_key 最多一筆 approved，revision 阻擋舊版本。程式有此設計不等於正式資料庫已驗證。未提供工具、事實查核、向量資料庫或雙機同步。只列出實際傳入的記憶，不把系統說明當作核准記憶。'''
+PROFILE='''Synedria 3.0.0。提供案件複審提醒、唯讀 MCP、選用 Muse 與 macOS 登入常駐設定。已實作即時逐席檢視、會議暫停、決策簿、動態組隊、角色、文字 API、快議、圓桌、盲評、辯論、分工、離線結構檢查、SQLite Schema 5 與選用的 Schema 6 案件簿、身分與任務佇列、Studio、備份與空白目標還原。核准交易內撤銷舊版、更新候選及記錄事件，active_fact 限制每組 project/scope/fact_key 最多一筆 approved，revision 阻擋舊版本。程式有此設計不等於正式資料庫已驗證。未提供工具、事實查核、向量資料庫或雙機同步。只列出實際傳入的記憶，不把系統說明當作核准記憶。'''
 def digest(obj):
     return hashlib.sha256(json.dumps(obj,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 BUDGETS={'standard':(5,1200),'expanded':(12,7200),'none':(0,0)}
@@ -56,7 +56,7 @@ def enrich(info,cfg):
     info['team']=team
     info['output_language']=cfg.get('output_language',language(info.get('topic','')))
     info['system']={
-        'version':'2.4.0','channel':cfg.get('source','LINE' if cfg.get('line46') else 'CLI'),
+        'version':'3.0.0','channel':cfg.get('source','LINE' if cfg.get('line46') else 'CLI'),
         'checked_before_run':(['離線模擬'] if cfg.get('runtime',{}).get('mode')=='demo' else (['Room 可讀'] if cfg.get('runtime',{}).get('openab',True) else [])+['成員設定檢查']),
         'not_verified':['各家後續呼叫可用性','模型專業優劣','外部資料正確性'],
         'planned_calls':len(cfg['steps']),'history':'本次參與者以 team 為準，未列入的成員不可假設已在場。'

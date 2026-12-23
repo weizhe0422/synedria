@@ -1,4 +1,6 @@
-# Synedria 2.4.0 · Community Edition
+# Synedria 3.0.0 · Community Edition
+
+[3.0 operations guide](docs/OPERATIONS.md) · Review inbox, read-only MCP, optional Meta Muse, macOS login service and encrypted snapshot exports.
 
 Search local cases, trace evidence lines and revisit disputed assumptions. [Review guide](docs/INCIDENT.md) · [Five-arm pilot](docs/INCIDENT-PILOT.md). Existing Schema 6 workspaces need no migration. Drain jobs before updating.
 

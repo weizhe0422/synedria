@@ -1,3 +1,11 @@
+# 3.0.0 · Decision follow-up
+
+- Studio review inbox with seven-day lookahead, append-only acknowledgement and renewed warnings.
+- Local read-only MCP with an explicit decision-text switch. No raw evidence tool.
+- Opt-in Meta Muse profile, offline checks and a confirmed synthetic API test.
+- macOS LaunchAgent, health command and optional encrypted backup copies.
+- Schema 6 stays compatible. See [operations](docs/OPERATIONS.md) before upgrading.
+
 # 2.4.0 · Decision review
 
 - Review due dates, disputed assumptions, predictions, dissent and refutation conditions. Compare same-key decisions across cases and search local history.

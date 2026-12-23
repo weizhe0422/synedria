@@ -1,4 +1,4 @@
-# Incident Council · 2.4.0
+# Incident Council · 3.0.0
 
 單人本機工作區。建議先使用合成資料，在獨立目錄演練還原。採用同庫追加式 incident_log，五種實體共用依案件遞增的 revision。Schema 5 仍可用原功能。僅 upgrade-cases 命令會執行 5 → 6，舊版不能讀取 Schema 6。
 
