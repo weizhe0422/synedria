@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const btn=(cmd,label,cl='')=>'<button type="button" class="'+cl+'" data-cmd="'+esc(cmd)+'">'+esc(label)+'</button>';
 const tag=(s,w=false)=>'<span class="tag '+(w?'warm':'')+'">'+esc(s)+'</span>';
 const field=(key,l,v='')=>'<label for="'+key+'">'+l+'</label><input id="'+key+'" value="'+esc(v)+'">';
-const pages=['工作台','成員管理','會議紀錄','專案記憶','備份','決策簿','事故案件','監控中心'];
+const pages=['工作台','成員管理','會議紀錄','專案記憶','備份','決策簿','事故案件','監控中心','議會營運'];
 function notify(s){clearTimeout(timer);if(modal.open){$('#err').textContent=s;return}$('output').textContent=s;$('output').hidden=false;timer=setTimeout(()=>$('output').hidden=true,5000)}
 function popup(title,body){modal.scrollTop=0;modal.innerHTML='<div class="row"><h2>'+esc(title)+'</h2>'+btn('close','關閉')+'</div>'+body+'<p id="err" class="error"></p>';if(!modal.open)modal.showModal()}
 async function api(op,args={}){let resp=await fetch('/api',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({op,...args})});const r=await resp.json();if(!resp.ok)throw Error(r.error||'操作失敗');return r}
@@ -20,10 +20,11 @@ function agents(){return '<div class="row"><p>管理角色、行為與開會權�
 function history(){return '<section><input id="search" placeholder="用議題或會議 ID 搜尋">'+data.meetings.map(a=>'<button class="job" data-cmd="read:'+esc(a.id)+'"><small>'+esc(a.ts)+' UTC　'+a.count+' 則　'+esc(a.id)+'</small><span class="cut">'+esc(a.title)+'</span></button>').join('')+'</section>'}
 function memories(){return '<section class="lookup"><h2>知識檢索</h2><div><input id="query" placeholder="搜尋核准記憶與文件段落">'+btn('lookup','搜尋')+'</div><div id="hits"></div></section><div class="row"><p>核准前請核對來源及目前生效的版本。</p>'+btn('add','新增候選','primary')+'</div><div class="grid">'+data.memories.map((a,i)=>'<article><div class="row"><b>M'+a.id+'</b>'+tag(({approved:'核准',candidate:'候選',revoked:'已撤銷',rejected:'已拒絕'})[a.status],a.status!='approved')+'</div><small>'+esc(a.key)+'</small><pre>'+esc(a.body)+'</pre><p>'+esc(a.origin)+' · 來源 '+(a.ref??'本人')+' · 版本 '+a.version+(a.until?' · 到期 '+esc(a.until):'')+'</p><div class="actions">'+(a.status==='candidate'?(a.key.startsWith('draft.')?'請先在 CLI 正式命名':(a.version===a.expected?btn('approve:'+i,'核准'):btn('rebase:'+i,'重新綁定')))+btn('reject:'+i,'拒絕'):a.status==='approved'?btn('revoke:'+i,'撤銷'):'')+'</div></article>').join('')+'</div>'}
 function backups(){return '<section><h2>本機還原點</h2><p>服務每兩分鐘檢查一次，距上次快照滿一小時且佇列空閒時備份。保留最近 48 份自動備份，手動備份另存。請另外保存一份離機副本。</p>'+btn('backup','立即備份','primary')+data.backups.map(b=>'<div class="sub">'+esc(new Date(b.ts*1000).toLocaleString())+'<br><code>'+esc(b.name)+'</code></div>').join('')+'</section>'}
-async function render(){data=await api('state');if(data.role)tab=7;document.body.classList.add('signed');$('#exit').hidden=false;$('nav').innerHTML=pages.map((p,i)=>data.role?'':btn('tab:'+i,p,i===tab?'on':'').replace('>'+p,'>'+icon(i)+p)).join('');window.scrollTo(0,0);if(tab===7)return observatory();el.innerHTML='<small>'+esc(data.preferences.assistant||'Synedria')+'　 /　 '+esc(data.project)+'　 /　 私人工作區</small><h1>'+pages[tab]+'</h1>'+[dashboard,agents,history,memories,backups,ledger,caseIndex][tab]();if(!tab){order=chosen();if(data.preferences.seats){order=data.preferences.seats.filter(x=>order.includes(x));$('#mode').value=data.preferences.discussion||'快議'}showorder();$('#mode').onchange=showorder;all('.seat').forEach(a=>a.onchange=()=>{order=order.filter(x=>x!==a.value);if(a.checked)order.push(a.value);showorder()})}if(tab===6&&data.schema===6)await loadCases();if(tab===2)$('#search').oninput=()=>all('.job').forEach(n=>n.hidden=!n.textContent.toLowerCase().includes($('#search').value.toLowerCase()))}
+async function render(){data=await api('state');if(data.role)tab=7;document.body.classList.add('signed');$('#exit').hidden=false;$('nav').innerHTML=pages.map((p,i)=>data.role?'':btn('tab:'+i,p,i===tab?'on':'').replace('>'+p,'>'+icon(i)+p)).join('');window.scrollTo(0,0);if(tab===7)return observatory();if(tab===8){el.innerHTML='<div id="fleet"><p>讀取議會狀態…</p></div>';return refreshFleet()}el.innerHTML='<small>'+esc(data.preferences.assistant||'Synedria')+'　 /　 '+esc(data.project)+'　 /　 私人工作區</small><h1>'+pages[tab]+'</h1>'+[dashboard,agents,history,memories,backups,ledger,caseIndex][tab]();if(!tab){order=chosen();if(data.preferences.seats){order=data.preferences.seats.filter(x=>order.includes(x));$('#mode').value=data.preferences.discussion||'快議'}showorder();$('#mode').onchange=showorder;all('.seat').forEach(a=>a.onchange=()=>{order=order.filter(x=>x!==a.value);if(a.checked)order.push(a.value);showorder()})}if(tab===6&&data.schema===6)await loadCases();if(tab===2)$('#search').oninput=()=>all('.job').forEach(n=>n.hidden=!n.textContent.toLowerCase().includes($('#search').value.toLowerCase()))}
 let editing=null,source=null;
 async function command(text,options={}){const r=await api('command',{text,...options});if(!r)return;const opts=r.quickReply?.items||[];popup('會議確認', (r.text.match(/^已受理 ([0-9a-f]{16})/)?btn('watch:'+r.text.split(' ')[1].slice(0,16),'進入即時議會','primary'):'')+'<pre>'+esc(r.text)+'</pre><div class="actions">'+opts.map(o=>btn('cmd:'+o.action.data.slice(4),o.action.label)).join('')+'</div>')}
 async function action(op,id){
+ if(op.startsWith('ops'))return fleetAction(op,id);
  if(op.endsWith('4'))return act4(op,id);
  if(op==='syncReviews')return refreshReviews();
  if(op.startsWith('case'))return caseAction(op,id);
@@ -44,9 +45,9 @@ async function action(op,id){
    $('#parentInfo button').onclick=()=>{delete $('#topic').dataset.parent;$('#parentInfo').textContent=''};
    $('#topic').focus();return notify('請檢閱節錄，可改選成員後另開新場')
  }
- if(op==='close')return modal.close();
+ if(op==='close'){modal.close();if(tab===8)await refreshFleet();return}
  if(op==='tab'){tab=+id;return render()}
- if(op==='refresh'){data=await api('state');if(!$('#jobs'))return;$('#jobs').innerHTML=jobs();$('.banner').outerHTML=dashboard().split('<div class="split">')[0];return}
+ if(op==='refresh'){data=await api('state');if(!$('#jobs'))return;$('#jobs').innerHTML=jobs();$('.banner').outerHTML=dashboard().split('<div id="reviewQueue">')[0];return}
  if(op==='template'){
    const t=data.templates[id],seats=all('.seat');
    if(!t.agents.every(n=>seats.some(s=>s.value===n)))throw Error('缺少範本所需成員，請先啟用');
@@ -74,7 +75,7 @@ async function action(op,id){
 }
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-cmd]');if(!b)return;b.disabled=true;let [op,...args]=b.dataset.cmd.split(':');try{await action(op,args.join(':'))}catch(e){notify(e.message)}finally{b.disabled=false}})
 function icon(i){
- const d=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2 M13 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M16 4q6 3 0 6 M17 13q5 1 4 7','M3 4v6h6 M3 10a9 9 0 1 1 1 7 M12 7v6l4 2','M5 3h14v18l-7-5-7 5z','M3 6a9 3 0 1 0 18 0a9 3 0 1 0-18 0 M3 6v12a9 3 0 0 0 18 0V6 M3 12a9 3 0 0 0 18 0','M4 3h16v18H4z M7 8h10 M7 13l3 3 6-6','M3 5h7l2 3h9v12H3z M7 12h10 M7 16h7','M2 12h5l3-8 4 16 3-8h5'][i];
+ const d=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2 M13 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M16 4q6 3 0 6 M17 13q5 1 4 7','M3 4v6h6 M3 10a9 9 0 1 1 1 7 M12 7v6l4 2','M5 3h14v18l-7-5-7 5z','M3 6a9 3 0 1 0 18 0a9 3 0 1 0-18 0 M3 6v12a9 3 0 0 0 18 0V6 M3 12a9 3 0 0 0 18 0','M4 3h16v18H4z M7 8h10 M7 13l3 3 6-6','M3 5h7l2 3h9v12H3z M7 12h10 M7 16h7','M2 12h5l3-8 4 16 3-8h5','M3 4h18v16H3z M3 10h18 M10 10v10'][i];
  return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+d+'"/></svg>'
 }
 function markdown(raw){
@@ -153,13 +154,13 @@ async function watch(id){
     state=r;
     const live=r.live,ongoing=['queued','calling'].includes(r.state),paused=live.paused,can=ongoing&&(live.cursor||0)<r.total;
     $('#issue').textContent=r.topic;
-    $('#stage').innerHTML='<div class="row">'+tag((r.environment.mode==='demo'?'示範　':'')+r.status)+(paused&&r.state==='calling'?tag('本席完成後暫停',true):'')+'<b>'+r.turns.length+' / '+r.total+'</b></div><progress value="'+r.turns.length+'" max="'+r.total+'"></progress><small>每席完成後更新　'+(r.blind?'盲評期間關閉補充':'')+'</small>';
+    $('#stage').innerHTML='<div class="row">'+tag((r.environment.mode==='demo'?'示範　':'')+r.status)+(paused&&r.state==='calling'?tag('本批完成後暫停',true):'')+'<b>'+r.turns.length+' / '+r.total+'</b></div><progress value="'+r.turns.length+'" max="'+r.total+'"></progress><small>依計畫順序刊登　'+(r.blind?'盲評期間關閉補充':'')+'</small>';
     $('#partial').hidden=!r.partial;
     $('#partial').textContent='串流草稿 · 尚未完成\n'+r.partial;
     const key=[can,paused,r.state,r.blind].join('/');
     if(key!==previous){
      const keep=$('#extra')?.value||'';
-     $('#controls').innerHTML=can?'<button id="toggle">'+(paused?'繼續議會':'下一席前暫停')+'</button>'+(r.blind?'':'<input id="extra" maxlength="1200" placeholder="補充資料或指定後續成員回應"><button id="sendNote">確認補充</button>'):r.state==='done'?btn('decide:'+id,'記錄決策','primary')+btn('follow:'+id,'邀請其他成員另議')+btn('read:'+id,'完整發言'):'';
+     $('#controls').innerHTML=can?'<button id="toggle">'+(paused?'繼續議會':'下一批前暫停')+'</button>'+(r.blind?'':'<input id="extra" maxlength="1200" placeholder="補充資料或指定後續成員回應"><button id="sendNote">確認補充</button>'):r.state==='done'?btn('decide:'+id,'記錄決策','primary')+btn('follow:'+id,'邀請其他成員另議')+btn('read:'+id,'完整發言'):'';
      if($('#toggle'))$('#toggle').onclick=()=>change(paused?'resume':'pause');
      if($('#extra')){$('#extra').value=keep;$('#sendNote').onclick=()=>change('note')}
      previous=key
@@ -369,3 +370,69 @@ setInterval(async()=>{
  try{const current=scope4,r=await api('observe',{scope:current});if(box.isConnected&&scope4===current){audit4.jobs=r.jobs;$('#live4').innerHTML=live4(r)}}
  catch{if(box.isConnected)box.textContent='連線中斷，請重新登入。'}
 },5000);
+
+// Only owner sessions can fetch operational metadata. Keep open forms stable.
+let pollingFleet=false;
+const seatStates={waiting:'等待',calling:'執行中',saved:'已保存',recorded:'完成',unknown:'待核對'};
+function seatCards(seats,now){
+ return '<div class="seatboard">'+seats.map((s,i)=>{
+  const dur=s.ms!=null?(s.ms/1000).toFixed(1)+'s':s.state==='calling'?Math.max(0,now-s.started)+'s':'—';
+  return '<div class="seatrow '+esc(s.state)+'"><small>'+String(i+1).padStart(2,'0')+'　'+esc(s.task)+'</small><b>'+esc(s.name)+'</b><span>'+esc(seatStates[s.state])+'　'+esc(dur)+'</span></div>'
+ }).join('')+'</div>'
+}
+function fleetPage(f){
+ const active=f.jobs.filter(j=>j.state!=='unknown');
+ const tasks=[];
+ const add=(op,name,detail)=>tasks.push('<button class="job" data-cmd="'+esc(op)+'"><b>'+esc(name)+'</b><span>'+esc(detail)+' →</span></button>');
+ f.jobs.forEach(j=>{
+  if(j.state==='unknown')add('opsRisk:'+j.id,j.num+' · 執行結果待核對','查看人工復原方式');
+  else if(j.paused)add('watch:'+j.id,j.num+' · 已要求暫停','查看進度或續跑')
+ });
+ f.requests.forEach(r=>add('opsProposal:'+r.id,'團隊提案 · '+r.author,'檢視議題與授權範圍'));
+ f.memories.forEach(m=>add('opsMemo:'+m.id,'M'+m.id+' · '+(m.key?.startsWith('decision.')?'決策':'記憶')+'待審',m.key||'未命名'));
+ f.reviews.forEach(r=>add('caseOpen:'+r.id,r.id+' · '+({attention:'需要複審',open:'待驗證',upcoming:'即將到期'})[r.state],r.pending+' 項未定'));
+ const running=active.flatMap(j=>j.seats).filter(s=>s.state==='calling').length;
+ return '<div class="row"><h1>議會營運</h1><small id="pulse">每 2 秒更新 · '+esc(new Date(f.now*1000).toLocaleTimeString())+'</small></div>'+
+ '<div class="banner"><div><small>AGENT OPERATIONS</small><h2>'+esc(data.project)+'　·　'+(data.environment.mode==='demo'?'示範':'正式')+'</h2></div><div>執行席位　<b>'+running+'</b></div><div>排隊議會　<b>'+active.filter(j=>j.state==='queued'&&!j.paused).length+'</b></div><div>待介入　<b>'+tasks.length+'</b></div></div>'+
+ '<div class="opgrid"><section><div class="row"><h2>Agent 即時大盤</h2>'+btn('tab:7','歷史與用量')+'</div>'+
+ (active.map(j=>'<div class="row"><small>'+esc(j.num)+' · '+(j.paused?'暫停中':j.state==='calling'?'執行中':'已排隊')+' · 每批上限 '+j.width+'</small>'+btn('watch:'+j.id,'進入議會')+'</div>'+seatCards(j.seats,f.now)).join('')||
+ '<p>目前沒有執行中的議會。</p>'+btn('tab:0','召集會議','primary'))+
+ (!active.length&&f.last?'<h3>最近完成 · '+esc(f.last.num)+'</h3>'+seatCards(f.last.seats,f.now)+btn('read:'+f.last.id,'查看發言'):'')+
+ '</section><section><h2>人工介入中心 · '+tasks.length+'</h2>'+(tasks.join('')||'<p>目前沒有待處理事項。</p>')+'</section></div>'
+}
+async function refreshFleet(){
+ const box=$('#fleet');
+ if(!box||modal.open||document.hidden||pollingFleet)return;
+ pollingFleet=true;
+ try{
+  const f=await api('fleet');
+  if(!box.isConnected||modal.open)return;
+  const focus=box.contains(document.activeElement)?document.activeElement.dataset.cmd:null;
+  box.innerHTML=fleetPage(f);
+  if(focus)all('#fleet button').find(b=>b.dataset.cmd===focus)?.focus({preventScroll:true})
+ }catch(e){if(box.isConnected)box.innerHTML='<p role="alert">無法更新，正在重新連線。</p>'}
+ finally{pollingFleet=false}
+}
+setInterval(refreshFleet,2000);
+async function fleetAction(op,id){
+ if(op==='opsRisk')return popup('核對中斷的議會','<p>部分請求可能已計費。先在監控中心確認每席紀錄。停止服務後，使用相同工作區和原啟動模式執行復原指令。僅在接受重複計費風險時確認重送。</p><pre>synedria recover '+esc(id)+' [原模式參數]</pre>');
+ if(op==='opsMemo'){
+  data=await api('state');
+  const i=data.memories.findIndex(m=>String(m.id)===id&&m.status==='candidate');
+  if(i<0)throw Error('紀錄已變動，請重新核對');
+  const m=data.memories[i];
+  return popup('審核 M'+id,'<small>'+esc(m.key)+' · '+esc(m.origin)+' · 來源 '+esc(m.ref||'本人')+'</small><pre>'+esc(m.body)+'</pre>'+
+   (!m.key||m.key.startsWith('draft.')?'請先在 CLI 命名':(m.version===m.expected?btn('approve:'+i,'核准','primary'):btn('rebase:'+i,'重新綁定'))+btn('reject:'+i,'拒絕')))
+ }
+ if(op==='opsProposal'){
+  const r=await api('proposal',{id});
+  return popup('團隊提案 · '+r.author,'<pre>'+esc(r.topic)+'</pre><p>同意後只帶入工作台。仍需預覽並確認才執行。</p>'+btn('opsAccept:'+id,'同意並帶入','primary')+btn('opsReject:'+id,'拒絕'))
+ }
+ if(op==='opsAccept'||op==='opsReject'){
+  const topic=modal.querySelector('pre').textContent;
+  await api('resolve',{id,topic,status:op==='opsAccept'?'approved':'rejected'});
+  modal.close();
+  if(op==='opsAccept'){tab=0;await render();$('#topic').value=topic}
+  else await refreshFleet()
+ }
+}

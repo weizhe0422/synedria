@@ -121,7 +121,7 @@ def stop():
             (AGENTS/(LABEL+name+'.plist')).unlink(missing_ok=True)
     print('已停止本版管理的服務，外部服務未動。')
 def status():
-    print('Synedria Community Edition v1.0.0-beta.2 · Room 8790', 'PASS' if roomok() else '不可讀','· LINE 8787','LISTEN' if port(8787) else '未監聽')
+    print('Synedria Community Edition v1.0.0-beta.3 · Room 8790', 'PASS' if roomok() else '不可讀','· LINE 8787','LISTEN' if port(8787) else '未監聽')
     for name in SERVICES:
         path=AGENTS/(LABEL+name+'.plist')
         mode=''
@@ -154,7 +154,7 @@ def recover(sid):
         if cur:
             cfg,h=cur
             k.council.audit(cfg,h)
-            risk=cfg.get('trace',{}).get(str(len(h)-1),{}).get('state') in ('unknown','calling') or (not h[-1][3] and data.get('publishing')==h[-1][0])
+            risk=any(t['state'] in ('unknown','calling') for t in cfg.get('trace',{}).values()) or (not h[-1][3] and data.get('publishing')==h[-1][0])
         word='RETRY' if risk else 'GO'
         if risk:print('結果不明，重送可能重複扣款或重複寫 Room。')
         need(input('沿用原同意內容，後續可能計費。輸入 '+word+' > ')==word,'取消')

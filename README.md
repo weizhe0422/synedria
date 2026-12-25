@@ -1,16 +1,18 @@
-# Synedria Community Edition v1.0.0-beta.2
+# Synedria Community Edition v1.0.0-beta.3
 
-[![Community Edition v1.0.0-beta.2](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.2-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.2) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.2)
+[![Community Edition v1.0.0-beta.3](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.3-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.3) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.3)
 
 Bring your AI agents together. Remember why you decided.
 
-**[Download CE beta ZIP](https://github.com/weizhe0422/synedria/releases/download/ce-v1.0.0-beta.2/Synedria-CE-1.0.0-beta.2.zip)** · [Install](https://weizhe0422.github.io/synedria/) · [Release notes & checksums](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.2) · [Release history](https://github.com/weizhe0422/synedria/releases)
+**[Download CE beta ZIP](https://github.com/weizhe0422/synedria/releases/download/ce-v1.0.0-beta.3/Synedria-CE-1.0.0-beta.3.zip)** · [Install](https://weizhe0422.github.io/synedria/) · [Release notes & checksums](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.3) · [Release history](https://github.com/weizhe0422/synedria/releases)
+
+**New in Beta 3 · [Agent Operations](docs/OPERATIONS.md#agent-operations)** — Run up to four independent seats together, watch live progress in Studio and resolve pauses, interrupted calls and reviews from one owner inbox. [See the Studio demo](https://weizhe0422.github.io/synedria/#operations).
 
 [Discord Council · Setup guide](docs/DISCORD.md) · Optional owner-only threads with per-seat webhooks, pause, notes and Studio controls. No LINE required. Live Discord delivery pending verification.
 
 > New here? Start with the CE public beta above. GitHub’s Latest label on 4.0.0 refers to the legacy series.
 
-Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.2` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.3` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
 Open Observatory for per-turn evidence, usage estimates, team approvals and outcome counts. Choose a single answer or a council with a rule-based route suggestion.
 

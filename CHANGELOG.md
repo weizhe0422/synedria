@@ -1,3 +1,9 @@
+# Synedria Community Edition v1.0.0-beta.3 · Agent Operations
+
+- Parallel Council for independent proposals and peer reviews, with ordered publication, separate usage and recovery checkpoints.
+- Live owner dashboard and a unified intervention queue in Studio. Pause and notes apply at batch boundaries.
+- No migration for Schema 5 or 6. Drain work, stop services and back up first. See [operations](docs/OPERATIONS.md#agent-operations).
+
 # Synedria Community Edition v1.0.0-beta.2 · Discord Council
 
 - Optional dedicated Nyx Gateway bot and channel webhook. Owner-only threads, six meeting modes, individual seat markers, pause/resume and notes.

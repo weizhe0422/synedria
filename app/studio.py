@@ -32,6 +32,12 @@ def api(c,uid,live,x):
     import session
     owner=g.owner(c,runtime.identity(uid),uid)
     op=x['op']
+    if op=='proposal':
+        with obs.store() as db:
+            row=db.execute("select author,topic from requests where project=? and id=? and status='pending'",(e.P,x['id'])).fetchone()
+            need(row,'提案已變動')
+            return dict(author=row[0],topic=row[1])
+    if op=='fleet':return __import__('fleet').board(c,e.P,owner)
     if op=='reviews':return __import__('followup').queue(c,e.P,owner)
     if op=='case':return __import__('incidents').api(c,e.P,owner,x)
     if op=='panel':return session.panel(c,e.P,owner,x['id'])

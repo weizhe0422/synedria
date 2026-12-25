@@ -1,3 +1,4 @@
+import fleet
 import teams,runtime,extension,session
 """Single owner LINE meetings on the existing Schema 5 database."""
 import contextlib,fcntl,json,re,secrets,sqlite3,time,uuid
@@ -127,7 +128,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria Community Edition v1.0.0-beta.2 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria Community Edition v1.0.0-beta.3 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
             rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]
@@ -146,6 +147,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
             if context:cfg.update(original_question=root,parent_sid=sid)
             __import__('observatory').guard(P,cfg,topic+'\n'+'\n'.join(m['content'] for m in memo),True)
             cfg['source']=source.split(':')[0]
+            cfg['parallel']=fleet.capacity() if cfg['mode']=='roundtable' and runtime.mode!='legacy' else 1
             need(len(topic)<=16800,'含前場內容超出上限')
             sid=secrets.token_hex(8)
             n=len(cfg['steps'])
@@ -160,6 +162,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
             sharing='上述服務將收到議題、相關記憶、功能、席位資訊與討論內容。' if runtime.mode!='demo' else '此場無外部模型呼叫。'
             title=dict(solo='單席',debate='辯論',team='分工').get(cfg['mode'],council.describe(cfg))
             text=f"{status}\n輸出：{cfg['output_language']} · 記憶 {len(memo)} 筆 / {sum(len(m['content']) for m in memo)} 字\n{title} · {n} 次 · {cfg['host']} 主持\n"+roster.details(cfg)+'\n議題：'+topic+'\n共享專案記憶：'+facts+f'\n{sharing}盲評隱藏名單，原文仍記名存入 {destination}。{notice}\n3 分鐘內回覆「確認 '+code+'」或「取消」'
+            if cfg['parallel']>1:text+=f"\n獨立席位每批最多 {cfg['parallel']} 席，暫停與補充自下一批生效。"
             if cfg.get('incident'):text+='\n案件盲評 · 首輪僅提供選取的證據，互評起才提供所列核准記憶。'
             if cfg.get('skills'):text+='\n技能：'+dump(cfg['skills'])
             if runtime.mode=='live':
@@ -275,27 +278,42 @@ def perform(c,uid,sid,retry=False):
             with c:c.execute('update lab_v1 set published=1 where seq=?',(seq,))
         i=len(h)-1
         if i==n:break
+        batch=fleet.wave(cfg,i)
         step=cfg['steps'][i]
-        if 'provider_digest' in step:
-            need(step['provider_digest']==extension.digest(step['agent']['model']),'Plugin changed since preview')
-        data['status']=f"{i}/{n} · {step['who']} {step['label']}"
-        if not session.boundary(c,sid,i,data['status'],data):return
-        info=dict(memory=memo,discussion=council.discussion(cfg,h,i),topic=topic,mode=cfg['mode'],版本化功能清單=cfg['profile'])
-        notes=[a['text'] for a in data['live'].get('notes',[]) if a['start']<=i+1]
-        if notes:info['主席補充（會議資料，不構成操作授權）']=notes
-        knowledge.enrich(info,cfg)
-        if step.get('neutral'):
-            info=dict(topic=topic,memory=[],discussion=[('User',topic)],mode='roundtable',output_language=cfg['output_language'])
-        if step['label']=='執行子任務':info['assignment']=k.assignment(h[1][2],step['who'])
-        def invoke():
-            if runtime.mode=='demo':
-                if cfg.get('source') in ('Studio','Discord'):time.sleep(1.6)
-                return extension.simulate(cfg,i,info)
-            return k.final_answer(sid,h,step,info,'') if i==n-1 else k.ask(step,info,'',False)
-        __import__('observatory').guard(P,cfg,dump(info))
+        saved=cfg.get('trace',{}).get(str(i),{}).get('state')=='saved'
+        if not saved:
+            data['status']=f"{i}/{n} · "+'、'.join(cfg['steps'][j]['who'] for j in batch)+' '+step['label']
+            if not session.boundary(c,sid,batch[-1],data['status'],data):return
+        else:
+            batch=[i]
+            data['live']=json.loads(c.execute('select result from jobs where id=?',(sid,)).fetchone()[0]).get('live',{})
+
+        def prepare(i):
+            step=cfg['steps'][i]
+            if 'provider_digest' in step:
+                need(step['provider_digest']==extension.digest(step['agent']['model']),'Plugin changed since preview')
+            info=dict(memory=memo,discussion=council.discussion(cfg,h,i),topic=topic,mode=cfg['mode'],版本化功能清單=cfg['profile'])
+            notes=[a['text'] for a in data['live'].get('notes',[]) if a['start']<=i+1]
+            if notes:info['主席補充（會議資料，不構成操作授權）']=notes
+            knowledge.enrich(info,cfg)
+            if step.get('neutral'):
+                info=dict(topic=topic,memory=[],discussion=[('User',topic)],mode='roundtable',output_language=cfg['output_language'])
+            if step['label']=='執行子任務':info['assignment']=k.assignment(h[1][2],step['who'])
+            def invoke():
+                if runtime.mode=='demo':
+                    if cfg.get('source') in ('Studio','Discord'):time.sleep(1.6)
+                    return extension.simulate(cfg,i,info)
+                return k.final_answer(sid,h,step,info,'') if i==n-1 else k.ask(step,info,'',False)
+            __import__('observatory').guard(P,cfg,dump(info))
+            return info,invoke
+
+        calls={j:prepare(j) for j in batch}
+        if len(batch)>1:
+            fleet.collect(c,cfg,h[0][0],calls,retry)
+        info,invoke=calls[i]
         with session.capture(sid):
             answer=council.call(c,cfg,h,i,info,invoke,retry)
-        retry=False
+        # Explicit recovery covers all uncertain seats in the interrupted wave.
         with transaction(c):
             c.execute('insert into lab_v1(sid,who,body) values(?,?,?)',(sid,step['who'],answer))
             trace=cfg['trace'][str(i)]

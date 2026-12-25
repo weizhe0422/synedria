@@ -72,7 +72,7 @@ def boundary(c, sid, i, status, data):
         live = latest.setdefault('live', {})
         paused = live.get('paused',False)
         if not paused:
-            live['cursor'] = i+1
+            live['cursor'] = max(i+1,live.get('cursor',0))
         live['version'] = live.get('version',0)+1
         latest['status'] = '已暫停' if paused else status
         data.update(latest)

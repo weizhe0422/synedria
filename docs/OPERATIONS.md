@@ -1,12 +1,20 @@
-# Synedria Community Edition v1.0.0-beta.2 · Operator guide
+# Synedria Community Edition v1.0.0-beta.3 · Operator guide
 
 [Discord Council · Setup guide](DISCORD.md) · Optional owner-only threads with per-seat webhooks, pause, notes and Studio controls. No LINE required. Live Discord delivery pending verification.
 
-Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.2) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
+Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.3) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
 
-Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.2` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.3` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
 Use the installed command (~/.local/bin/synedria) or ./synedria from a checkout. Start with setup. For upgrades, drain pending work, cancel drafts, stop the old server and keep a verified snapshot before switching versions. Existing Schema 6 users need no schema change. Schema 5 users can opt in via synedria upgrade-cases while stopped.
+
+## Agent Operations
+
+In Studio, open 議會營運 as owner. The foreground view polls every two seconds. It shows queued, paused and running councils, per-seat timing, saved responses awaiting ordered publication and the most recent completed run when idle. The intervention list links to uncertain calls, pauses, pending team proposals, candidate memories and Schema 6 case reviews. Open an item to inspect before acting. Approving a proposal only fills the composer. Memory changes require the chair to be idle. A review acknowledgment keeps the warning in the case record.
+
+Quick, roundtable and blind councils launched through the shared Studio worker can overlap independent seats. Reviews wait for all proposals. A batch stops before a repeated backend configuration. Maximum four seats, one council at a time. The preview freezes the maximum. Run `SYNEDRIA_PARALLEL=1 synedria serve` for serial execution or choose 2–4. This changes peak demand, not the call budget. Use 1 for constrained local endpoints. Solo, debate, team, final summaries and legacy CLI stay serial. Streaming drafts are not merged across workers.
+
+A pause stops the next batch. Already dispatched calls may cost money. Notes apply to subsequent batches only and are disabled in blind mode. A failed wave retains completed responses and prevents synthesis. No automatic replay. After a crash start the same service to quarantine interrupted calls, drain other work and stop the service. Run `synedria recover ID` with the original mode flags such as `--live` and, if used, `--line` or `--openab`. Review each uncertain seat before typing RETRY. All uncertain calls in that wave may be billed again. Saved inputs must still match. Discord delivery is not replayed. Check Studio.
 
 ## Team access on a private host
 
