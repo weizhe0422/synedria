@@ -17,6 +17,34 @@
 @media(max-width:930px){.bar,nav{gap:14px}}
 @media(max-width:740px){.bar{flex-wrap:wrap;height:auto;padding:15px 0;gap:12px}header nav{order:4;width:100%;justify-content:space-between;gap:6px;font-size:.88rem}header nav a:nth-child(n){display:block}.features{grid-template-columns:1fr}}
 @media(min-width:741px) and (max-width:980px){#features .features{grid-template-columns:repeat(2,1fr)}}
+.shot{width:100%;margin:0 0 21px;display:block;text-align:left;border:1px solid #443952;border-radius:10px;background:#100d19;overflow:hidden}
+.shot:hover,.shot:focus-visible{border-color:var(--pink)}
+.shot .glass{display:grid;align-content:center;justify-items:center;aspect-ratio:1.8;gap:5px;padding:8px;background:radial-gradient(ellipse at 20% 0,#412446,transparent 82%),#0e0c17}
+.shot img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain}
+.shot .glass:has(img+img){grid-template-rows:20% 76%}
+.shot .glass:has(img:only-child){grid-template-rows:100%}
+.shot .glass img{height:100%;min-height:0}
+.shot .caption{display:flex;align-items:center;justify-content:space-between;color:#ded3eb;font-size:.84rem;padding:8px 12px;border-top:1px solid #342b41}
+.shot .caption:after{content:'⤢';font-size:1.2rem;line-height:1;color:var(--pink)}
+#screenView{width:min(1060px,96vw);max-height:94dvh;padding:clamp(14px,3vw,28px);color:var(--ink);background:#15131e;border:1px solid #50425f;border-radius:16px}
+#screenView::backdrop{background:#05030be8}
+body:has(#screenView[open]){overflow:hidden}
+#screenView header,#screenView footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0;border:0;flex-wrap:wrap}
+#screenView h3{font-size:1.4rem;margin:0;letter-spacing:0}
+#screenView button{border:1px solid #54465e;border-radius:8px;padding:9px 14px}
+#screenView p,.galleryNote{font-size:1rem;color:#d2c7de;line-height:1.65}
+#screenView p{margin:14px 0}
+.galleryNote{margin:-22px 0 29px}
+#screenView .frame{display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;background:#0c0a11;padding:10px;border-radius:10px;max-height:59dvh;margin-bottom:16px}
+.frame img{display:block;flex:none;width:auto;max-width:100%;height:auto;cursor:zoom-in}
+#screenView .zoomed{align-items:start}
+.zoomed img{max-width:none;min-width:100%;cursor:zoom-out}
+#screenView output{position:static;display:block;font:14px var(--mono);color:var(--pink)}
+#screenView footer{justify-content:center;gap:15px}
+#modeScreen .shot{margin:18px 0 0}
+#modeScreen .glass{aspect-ratio:2.45}
+@media(max-width:980px) and (min-width:821px){#council .features{grid-template-columns:1fr 1fr}}
+@media(max-width:630px){#screenView h3{font-size:1.06rem;max-width:75%}#screenView button{padding:8px 10px}#screenView footer{gap:8px}.galleryNote{font-size:.9rem}}
 </style></head><body>
 <header><div class="wrap bar">
 <a class="brand" href="#home"><img src="synedria.svg?v=owl" width="43" height="43" alt="">Synedria</a>
@@ -41,6 +69,7 @@
 <section class="wrap part" id="features" aria-labelledby="feature-heading">
 <div class="eyebrow"><i></i> 01 / <span data-zh="4.0 核心功能">FEATURES IN 4.0</span></div>
 <h2 id="feature-heading" data-zh="從選擇席位到驗證決策">From the first question to the outcome.</h2>
+<p class="galleryNote" data-zh="以下為 v4.0 繁中介面實拍，使用合成案例。點圖放大，再點一下可查看原尺寸。">Explore the actual v4.0 interface in Traditional Chinese with synthetic cases. Open a screenshot, then tap the image to zoom.</p>
 <div class="features">
 <article id="follow"><small>01 / OBSERVATORY</small>
 <h3 data-zh="即時追蹤每一席">Trace every turn</h3>
@@ -72,7 +101,7 @@
 </div></section>
 <section class="wrap part" id="modes"><div class="eyebrow">03 / <span data-zh="議事模式">MODES</span></div>
 <h2 data-zh="選擇討論的方式">Choose how to deliberate.</h2>
-<div class="explore"><div id="choices"></div><article><small id="count"></small><h3 id="title"></h3><p id="desc"></p><ol id="steps"></ol></article></div></section>
+<div class="explore"><div id="choices"></div><article><small id="count"></small><h3 id="title"></h3><p id="desc"></p><ol id="steps"></ol><div id="modeScreen"></div></article></div></section>
 <section class="wrap part" id="guide"><div class="eyebrow">04 / <span data-zh="使用指南">DOCUMENTATION</span></div>
 <h2 data-zh="從第一場會議開始">Your first session.</h2>
 <details open><summary data-zh="安裝與初始化">Install and configure</summary>
@@ -89,4 +118,67 @@
 ~/.local/share/synedria/</pre></details>
 </section></main>
 <footer class="wrap"><a class="brand" href="#home"><img src="synedria.svg?v=owl" alt="" width="32" height="32">Synedria</a><a href="https://github.com/weizhe0422/synedria">GitHub</a><a href="API.md.txt">API</a><a href="SHA256SUMS.txt">SHA-256</a><a href="LICENSE.txt">Apache-2.0</a></footer>
-<script src="site.js?v=22"></script></body></html>
+<dialog id="screenView" aria-labelledby="screenName">
+<header><h3 id="screenName" aria-live="polite"></h3><button data-close data-zh="關閉">Close</button></header>
+<p></p><div class="frame"></div>
+<footer><button data-prev data-zh="← 上一張">← Previous</button><output aria-live="polite"></output><button data-next data-zh="下一張 →">Next →</button></footer>
+</dialog>
+<script src="site.js?v=22"></script><script>
+(()=>{
+ const dialog=document.getElementById('screenView'), panel=dialog.querySelector('.frame');
+ const keys=['trace','usage','route','access','policy','retrieve','incident','memory','benchmark',...modes.map((_,i)=>'mode'+i)];
+ const tips=[
+ ['Open Observatory and select a job. Read the five steps from left to right, then check each seat’s context below.','在監控中心選一場會議，由左到右看五個步驟，再往下核對各席收到的資料。'],
+ ['Compare the latency percentiles with the per-seat averages. The demo reports no billable usage, so tokens and estimates show a dash.','上方顯示延遲分位數，下方按席位列出平均耗時。示範模式沒有計費用量，Token 與估算費用顯示「—」。'],
+ ['Choose 建議流程 in Studio. For this incident, the suggestion asks for a manual review before proceeding.','在工作台按「建議流程」。這次系統辨識到事故議題，提示先檢視紀錄並採用地端盲評。'],
+ ['Open the pending topic in Observatory. Approving it moves the text to Studio for review before any run.','在監控中心查看待審議題。按「同意並帶入」只會建立草稿，還要另行確認才會執行。'],
+ ['Set the planned call limit and optional rates under 政策設定. Saving a new policy invalidates existing drafts.','在「政策設定」調整計畫呼叫上限及費率。更新政策會讓既有草稿失效。'],
+ ['Select 找相似案件 to compare three related incidents. Choose a title to inspect that case.','在案件中按「找相似案件」，點選任一標題，核對舊案和本次事故的異同。'],
+ ['Open the incident record to inspect its evidence and timestamps. Choose 依時間重演 to set a historical cutoff.','開啟案件查看證據及得知時間。按「依時間重演」，選擇當時能取得的資料。'],
+ ['Review the locked decision item by item. Prediction D3.2 remains inconclusive and links to evidence #2.','逐條檢查鎖定的決策。預測 D3.2 依據第 2 筆證據標為「無法判定」，其餘項目仍待驗證。'],
+ ['After shuffling two sample answers, check the criteria for answer A and enter evidence for your grade.','將兩份範例答案洗牌後，逐項勾選回答 A 符合的條件，再填入評分依據。']
+ ];
+ const cards=[...document.querySelectorAll('.features article')], slot=document.querySelector('#modeScreen');
+ const title=i=>i<9?cards[i].querySelector('h3').textContent:modes[i-9][0][lang];
+ const tip=i=>i<9?tips[i][lang]:modes[i-9][2][lang];
+ let index=0, images;
+ function renderPics(target,i){
+  const names=i===1?['performance','usage']:[keys[i]];
+  target.replaceChildren(...names.map(name=>{
+   const img=new Image();img.src=images[name];img.alt=title(i)+(i===1?(name==='usage'?' · Tokens':' · P50 / P95 / P99'):'');return img
+  }));
+ }
+ function show(i){
+  index=(i+keys.length)%keys.length;
+  dialog.querySelector('h3').textContent=title(index);
+  dialog.querySelector('p').textContent=tip(index);
+  dialog.querySelector('output').textContent=(index+1)+' / '+keys.length;
+  panel.classList.remove('zoomed');renderPics(panel,index);panel.scrollTo(0,0);
+  if(!dialog.open)dialog.showModal()
+ }
+ function mount(parent,i){
+  let b=parent.querySelector('.shot');
+  if(!b){
+   b=document.createElement('button');b.className='shot';b.type='button';
+   b.innerHTML='<span class="glass"></span><span class="caption"></span>';
+   if(parent===slot)parent.append(b);else parent.querySelector('h3').after(b)
+  }
+  b.setAttribute('aria-label',(lang?'放大畫面 · ':'Enlarge screenshot · ')+title(i));
+  b.querySelector('.caption').textContent=lang?'放大操作畫面':'View screenshot';
+  renderPics(b.firstChild,i);b.onclick=()=>show(i)
+ }
+ function refresh(){cards.forEach(mount);mount(slot,9+active)}
+ panel.onclick=()=>panel.classList.toggle('zoomed');
+ dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+ dialog.querySelector('[data-prev]').onclick=()=>show(index-1);
+ dialog.querySelector('[data-next]').onclick=()=>show(index+1);
+ dialog.addEventListener('keydown',e=>{
+  if(!panel.classList.contains('zoomed')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1))}
+ });
+ fetch('screens-v4.json').then(r=>r.json()).then(data=>{
+  images=data;refresh();
+  document.querySelector('#lang').addEventListener('click',refresh);
+  new MutationObserver(()=>mount(slot,9+active)).observe(document.querySelector('#count'),{childList:true});
+ }).catch(()=>document.querySelectorAll('.galleryNote').forEach(n=>n.hidden=true));
+})();
+</script></body></html>
