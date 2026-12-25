@@ -1,6 +1,12 @@
 # Synedria Community Edition v1.0.0-beta.1
 
-Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
+[![Community Edition v1.0.0-beta.1](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.1-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1)
+
+Bring your AI agents together. Remember why you decided.
+
+**[Download CE beta ZIP](https://github.com/weizhe0422/synedria/releases/download/ce-v1.0.0-beta.1/Synedria-CE-1.0.0-beta.1.zip)** · [Install](https://weizhe0422.github.io/synedria/) · [Release notes & checksums](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1) · [Release history](https://github.com/weizhe0422/synedria/releases)
+
+> New here? Start with the CE public beta above. GitHub’s Latest label on 4.0.0 refers to the legacy series.
 
 Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.1` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
