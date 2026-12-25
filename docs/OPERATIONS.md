@@ -1,6 +1,32 @@
-# Synedria 3.0 · Operator guide
+# Synedria 4.0 · Operator guide
 
 Use the installed command (~/.local/bin/synedria) or ./synedria from a checkout. Start with setup. For upgrades, drain pending work, cancel drafts, stop the old server and keep a verified snapshot before switching versions. Existing Schema 6 users need no schema change. Schema 5 users can opt in via synedria upgrade-cases while stopped.
+
+## Team access on a private host
+
+One trusted OS operator owns the data directory and Studio token. Keep Studio on loopback. Give each collaborator a separate local tunnel through an approved private access service without access to the host filesystem. Do not share shell access, the owner token or terminal logs. No hosted tenancy, SSO or public authentication gateway is included.
+
+    synedria member Ada observer
+    synedria member Lin proposer
+    synedria member Lin revoke
+
+Each grant prints a new token once. Reissuing a name rotates its token and withdraws pending requests. Names are persistent identities. Do not recycle them. An observer sees aggregate metrics including seat names, rates and verdict counts. A proposer can also see their own requests and submit up to ten pending topics. Only the owner can read transcripts, open cases, change policy or run a meeting. Studio members cannot use /api/v2, LINE or MCP through their token. CLI and stdio MCP remain trusted OS operations.
+
+Open 監控中心 and refresh to review requests. Approval copies text into an editable draft. Only the separate preview and confirmation authorize a run. Denial and duplicate approval leave no executable job. No infrastructure changes or SQL commands run from a proposal.
+
+## Policies, estimates and traces
+
+Set a planned-call ceiling (1–12) and optional USD rates per million input and output tokens. Save only after jobs drain. A policy revision invalidates previous previews and interrupts remaining steps of older jobs. The ceiling counts planned steps, not manual retries or provider-internal calls. It cannot cap invoices. The secret pattern filter covers common credentials only. Redact input yourself.
+
+Use SYNEDRIA_LOCAL_ONLY=1 synedria serve --live with loopback Chat Completions endpoints to exclude CLI, plugins, external model URLs, LINE and OpenAB. Verify the local server's own network policy independently. Do not send employer data without authorization.
+
+The dashboard polls every five seconds. The environment filter applies to traces and latency among the most recent 80 jobs. Decision counts cover the entire active case journal. Percentiles use nearest rank on recorded durations. Retries show the latest attempt and cumulative count. Nonstreaming Chat Completions responses can supply token totals. Missing usage is excluded. Prices apply one current rate pair across seats. Treat costs as partial estimates. Raw transcripts remain in the private meeting store.
+
+Use 建議流程 for rule-based routing. Incident and sensitive topics prompt manual review. Find similar cases by title overlap, decision key and text rank. No embedding service is required and retrieval never adds old outcomes to blind prompts.
+
+## Recovery
+
+The separate private/control.sqlite file contains hashed member credentials, proposals, policy revisions and access events. Standard snapshot exports deliberately exclude it. Back up the full private directory separately on encrypted storage while stopped. After a standard restore reapply limits and issue new tokens before resuming traffic. A fresh workspace defaults to 12 steps. To roll back before accepting new work, restore the pre-upgrade snapshot to an empty directory with the previous launcher. Preserve newer records separately. Do not replay uncertain calls.
 
 ## Review inbox
 
