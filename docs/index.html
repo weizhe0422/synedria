@@ -4,10 +4,23 @@
 <title>Synedria 4.0 — Decision Observatory</title>
 <meta name="description" content="Run an incident review on your own machine. Replay the evidence, compare hypotheses and check predictions against outcomes.">
 <meta name="theme-color" content="#0b0911"><link rel="icon" href="owl-icon.svg"><link rel="stylesheet" href="style.css?v=40">
-</head><body>
+<style>
+#features{scroll-margin-top:10px}
+#features .features article{padding:clamp(22px,2.4vw,32px)}
+#features .features p{margin:0}
+#features .features small{letter-spacing:.075em;font-size:.8rem}
+#features .features article:hover{border-color:#785371}
+#features .features article:first-child{background:linear-gradient(130deg,#30203c,#15131e)}
+#features .links{display:flex;gap:14px 26px;flex-wrap:wrap;margin-top:26px;color:var(--pink)}
+#features .links a:hover{text-decoration:underline}
+:lang(zh-Hant) .part h2{letter-spacing:-.025em}
+@media(max-width:930px){.bar,nav{gap:14px}}
+@media(max-width:740px){.bar{flex-wrap:wrap;height:auto;padding:15px 0;gap:12px}header nav{order:4;width:100%;justify-content:space-between;gap:6px;font-size:.88rem}header nav a:nth-child(n){display:block}.features{grid-template-columns:1fr}}
+@media(min-width:741px) and (max-width:980px){#features .features{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
 <header><div class="wrap bar">
 <a class="brand" href="#home"><img src="synedria.svg?v=owl" width="43" height="43" alt="">Synedria</a>
-<nav><a class="benchLink" href="benchmark.html" data-zh="公開評測">Benchmark</a><a href="#modes" data-zh="議事模式">Modes</a><a href="#guide" data-zh="使用指南">Docs</a></nav>
+<nav><a href="#features" data-zh="功能">Features</a><a class="benchLink" href="benchmark.html" data-zh="公開評測">Benchmark</a><a href="#modes" data-zh="議事模式">Modes</a><a href="#guide" data-zh="使用指南">Docs</a></nav>
 <button id="lang" aria-label="Switch language">繁中</button>
 <a class="source" href="Synedria-4.0.0.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-zh="原始碼">Source</span></a>
 </div></header>
@@ -25,36 +38,54 @@
 <output aria-live="polite"></output></div>
 </div></section>
 <section class="compat"><div class="wrap"><small data-zh="支援後端">WORKS WITH</small><strong>Claude</strong><strong>Codex</strong><strong>Gemini</strong><strong>Grok</strong><strong>Muse</strong><span data-zh="相容 Chat Completions 的 API">Chat Completions API</span></div></section>
-<section class="wrap part" id="council"><div class="eyebrow">01 / <span data-zh="議會工作流程">COUNCIL WORKFLOW</span></div>
+<section class="wrap part" id="features" aria-labelledby="feature-heading">
+<div class="eyebrow"><i></i> 01 / <span data-zh="4.0 核心功能">FEATURES IN 4.0</span></div>
+<h2 id="feature-heading" data-zh="從選擇席位到驗證決策">From the first question to the outcome.</h2>
+<div class="features">
+<article id="follow"><small>01 / OBSERVATORY</small>
+<h3 data-zh="即時追蹤每一席">Trace every turn</h3>
+<p data-zh="監控中心每 5 秒更新。從最近 80 筆任務查看各席耗時、嘗試次數與引用的證據和記憶編號，並分開檢視示範與正式執行。">The Observatory refreshes every five seconds. Inspect duration, attempts, evidence and memory IDs across the last 80 jobs. Filter demo and live runs separately.</p></article>
+<article><small>02 / PERFORMANCE</small>
+<h3 data-zh="掌握延遲與預估費用">Measure latency and cost</h3>
+<p data-zh="比較各席平均耗時及整體 P50、P95、P99 延遲。非串流 Chat Completions 有回報 Token 用量時，可依自訂費率估算該部分費用。">Compare average times by seat and P50, P95 and P99 latency across runs. Set your own rates to estimate costs for non-streaming Chat Completions calls that report token usage.</p></article>
+<article><small>03 / ROUTING</small>
+<h3 data-zh="選擇單席或多模型議會">Choose one seat or a council</h3>
+<p data-zh="依議題規則建議流程。簡單問題可由單席回答，爭議問題可交給多席辯論。遇到事故或敏感內容，系統會提醒你先人工檢視。">Review a rule-based suggestion before you run. Use a single answer for a focused question or debate a disputed claim. Sensitive topics and incidents prompt manual review.</p></article>
+<article><small>04 / ACCESS</small>
+<h3 data-zh="分開提案、審核與執行">Review before a run</h3>
+<p data-zh="觀察者可看彙總指標，提案者可送交議題。擁有者核准後，議題會成為可編輯的草稿，另行確認才會呼叫模型。">Observers see aggregate metrics. Proposers can also submit topics. Owner approval creates an editable draft. The owner confirms execution separately before models run.</p></article>
+<article><small>05 / GUARDRAILS</small>
+<h3 data-zh="限制步數，檢查敏感資訊">Set limits before sending</h3>
+<p data-zh="每場可設定 1 至 12 個預定步驟。步數上限無法限制實際帳單。系統會檢查常見憑證格式，送出前仍須自行移除機密。">Limit each meeting to 1–12 planned steps. Retries can add costs beyond that limit. Synedria screens for common credential patterns. Redact sensitive data before sending.</p></article>
+<article><small>06 / RETRIEVAL</small>
+<h3 data-zh="查找相似事故，驗證異議">Check past predictions</h3>
+<p data-zh="以標題、決策鍵與全文搜尋本機舊案，逐條回填預測與異議的驗證結果。盲評提示不會自動帶入歷史結論。">Find related local cases by title, decision key or full text. Record a verdict for each prediction or objection. Blind review prompts omit past outcomes by default.</p></article>
+</div>
+<div class="links"><a href="OPERATIONS.md.txt" data-zh="監控與團隊權限指南 →">Observatory and access guide →</a><a href="#modes" data-zh="比較六種討論方式 →">Compare six meeting modes →</a><a href="https://github.com/weizhe0422/synedria/releases/tag/v4.0.0" data-zh="4.0.0 發行說明 ↗">4.0.0 release notes ↗</a></div>
+</section>
+<section class="wrap part" id="council"><div class="eyebrow">02 / <span data-zh="議會工作流程">COUNCIL WORKFLOW</span></div>
 <h2 data-zh="從提問到決策，全程由你主持。">Take the chair.</h2>
 <div class="features">
-<article><small>01　/　INVESTIGATE</small><h3>Incident Council</h3><p data-zh="貼入紀錄，選擇截止時間。各席只看當時已收錄的證據，獨立回答後再匿名互評。正式案件限本機模型。">Paste a log and set a cutoff. Each seat sees only evidence captured by then. Independent answers come before anonymous review. Live incident reviews require local models.</p><a href="INCIDENT.md.txt" data-zh="閱讀案件指南 →">Read the case guide →</a></article>
+<article><small>01　/　INVESTIGATE</small><h3>Incident Council</h3><p data-zh="貼入紀錄，選擇截止時間。各席只看當時已收錄的證據，獨立回答後再隱去姓名互評。正式案件限本機模型。">Paste a log and set a cutoff. Each seat sees only evidence captured by then. Independent answers come before pseudonymous review. Live incident reviews require local models.</p><a href="INCIDENT.md.txt" data-zh="閱讀案件指南 →">Read the case guide →</a></article>
 <article><small>02　/　REVIEW</small><h3>Decision Memory</h3><p data-zh="搜尋舊案。追蹤到期決策、失效前提，以及不同案件中同一決策鍵的差異。">Search past cases. Review overdue decisions, failed assumptions and conflicting wording across cases with the same decision key.</p></article>
 <article><small>03　/　EVALUATE</small><h3>Open Benchmark</h3><p data-zh="用三個工程案例盲評答案，匯出評分與依據。目前未發布跨模型排名。">Blind-grade answers to three engineering cases. Export scores and evidence. No model rankings published yet.</p><a class="benchLink" href="benchmark.html" data-zh="開始盲評 →">Open benchmark →</a></article>
 </div></section>
-<section class="wrap part" id="follow"><div class="eyebrow">SYNEDRIA 4.0　/　OBSERVATORY</div>
-<h2 data-zh="從假設到結果，逐步回看。">Follow the evidence.</h2>
-<div class="features">
-<article><small>TRACE</small><h3 data-zh="追蹤每一次呼叫">Inspect each turn</h3><p data-zh="查看每席的耗時、嘗試次數、證據與記憶編號。分開檢視示範場與真實場。">Inspect latency, attempts, evidence and memory IDs. Filter scripted demos out of live runs.</p></article>
-<article><small>GOVERN</small><h3 data-zh="授權提案，保留執行權">Delegate proposals</h3><p data-zh="為觀察者與提案者核發各自的登入碼。由擁有者審查內容、設定呼叫上限並確認執行。">Issue separate observer and proposer tokens. The owner sets a call limit, reviews each proposal and confirms execution.</p></article>
-<article><small>LEARN</small><h3 data-zh="回看哪些異議成真">Revisit dissent</h3><p data-zh="在本機找出相似案件，對照最新證據。分開統計成立、排除、未知與待驗證的項目。">Find similar cases locally. Track confirmed, rejected, inconclusive and outstanding claims separately.</p></article>
-</div><p><a href="OPERATIONS.md.txt" data-zh="閱讀 4.0 部署與權限指南">Read the 4.0 operator guide</a></p></section>
-<section class="wrap part" id="modes"><div class="eyebrow">02 / <span data-zh="議事模式">MODES</span></div>
+<section class="wrap part" id="modes"><div class="eyebrow">03 / <span data-zh="議事模式">MODES</span></div>
 <h2 data-zh="選擇討論的方式">Choose how to deliberate.</h2>
 <div class="explore"><div id="choices"></div><article><small id="count"></small><h3 id="title"></h3><p id="desc"></p><ol id="steps"></ol></article></div></section>
-<section class="wrap part" id="guide"><div class="eyebrow">03 / <span data-zh="使用指南">DOCUMENTATION</span></div>
+<section class="wrap part" id="guide"><div class="eyebrow">04 / <span data-zh="使用指南">DOCUMENTATION</span></div>
 <h2 data-zh="從第一場會議開始">Your first session.</h2>
 <details open><summary data-zh="安裝與初始化">Install and configure</summary>
 <p data-zh="先準備 Python 3.11 以上版本，在 macOS 或 Linux 終端機執行上方指令。設定助理名稱、專案、席位與連接埠。初次使用請選示範模式，輸入 Y 寫入。">Run the command above in a macOS or Linux terminal with Python 3.11+. Choose your assistant name, project, seats and port. Select Demo for your first session, then type Y to save.</p>
 <p data-zh="安裝器只寫入個人目錄，不使用 sudo。若未自動開啟設定精靈，請執行下方指令。">The installer runs under your account without sudo. If the wizard did not start, run this command.</p><pre>~/.local/bin/synedria setup</pre></details>
-</details><details open><summary data-zh="啟用事故案件簿">Enable Incident Council</summary>
+<details open><summary data-zh="啟用事故案件簿">Enable Incident Council</summary>
 <p data-zh="完成設定並停止服務後執行。升級會建立備份。先以示範模式開啟工作台，選「事故案件」。">Finish setup, then stop the service. The upgrade creates a backup. Start in demo mode and open 事故案件 in Studio.</p>
 <pre>~/.local/bin/synedria upgrade-cases
 ~/.local/bin/synedria serve</pre></details>
 <details><summary data-zh="啟動工作台">Open Studio</summary>
 <pre>~/.local/bin/synedria start</pre><p data-zh="使用終端機顯示的本機網址與登入碼，預設連接埠 8891。若未顯示登入碼，在另一個終端機執行下方指令。選擇題目和成員，預覽後確認。">Use the local URL and private token printed in the terminal. The default port is 8891. To retrieve your token in a second terminal, run the command below. Choose a topic, preview the seats and confirm.</p><pre>~/.local/bin/synedria token</pre></details>
 <details><summary data-zh="示範、正式與隱私">Demo, live mode and privacy</summary><p data-zh="示範模式使用固定回覆，會存入本機資料。正式模式需另備模型 CLI 或 API 憑證，可能產生費用並外送議題、發言與相關記憶。請保持 Studio 僅限本機使用。">Demo uses scripted replies and saves real local records. Live mode needs separately configured CLIs or API credentials and may send prompts, discussions and selected memories to providers at your expense. Keep Studio on localhost.</p><a href="SECURITY.md.txt" data-zh="安全說明 ↗">Security notes ↗</a></details>
-<details><summary data-zh="更新、備份與移除">Updates, backups and removal</summary><p data-zh="先排空工作並停止服務。重新執行安裝指令可安裝此發行版，已存在的工作區會保留。請分開保存快照與偏好設定。若要移除，請只刪除安裝器建立的以下兩處，保留 ~/.synedria 資料。">Drain jobs and stop the server first. Rerun the installer to install this release. Existing workspaces are preserved. Save snapshots and preferences separately. To uninstall, remove only these two installer locations. Keep your data in ~/.synedria.</p><pre>~/.local/bin/synedria
+<details><summary data-zh="更新、備份與移除">Updates, backups and removal</summary><p data-zh="先排空工作並停止服務。重新執行安裝指令可安裝此發行版，已存在的工作區會保留。標準快照不含團隊權限與提案，請在停機時另行加密備份 private 目錄與偏好設定。若要移除，請只刪除安裝器建立的以下兩處，保留 ~/.synedria 資料。">Drain jobs and stop the server first. Rerun the installer to install this release. Existing workspaces are preserved. Standard snapshots exclude grants and proposals. Back up the private directory and preferences separately on encrypted storage while stopped. To uninstall, remove only these two installer locations. Keep your data in ~/.synedria.</p><pre>~/.local/bin/synedria
 ~/.local/share/synedria/</pre></details>
 </section></main>
 <footer class="wrap"><a class="brand" href="#home"><img src="synedria.svg?v=owl" alt="" width="32" height="32">Synedria</a><a href="https://github.com/weizhe0422/synedria">GitHub</a><a href="API.md.txt">API</a><a href="SHA256SUMS.txt">SHA-256</a><a href="LICENSE.txt">Apache-2.0</a></footer>
