@@ -160,6 +160,9 @@ def chat(p,prompt):
         if streaming and r.getheader('Content-Type','').split(';')[0].strip()=='text/event-stream':
             return session.stream(r)
         obj=json.loads(r.read(2097152))
+        u=obj.get('usage')
+        if isinstance(u,dict) and all(type(u.get(k))==int and 0<=u[k]<=10**10 for k in ('prompt_tokens','completion_tokens')):
+            __import__('observatory').usage.set([u['prompt_tokens'],u['completion_tokens']])
         choice=obj['choices'][0]
         need(choice.get('finish_reason') not in ('length','content_filter'),'回覆被截斷')
         text=choice['message']['content']
@@ -170,7 +173,7 @@ def chat(p,prompt):
 def compile_plan(mode,members=DEFAULT,host=None,reviewer=None,line=False):
     profiles=read()
     names=[n.strip() for n in members.split(',')]
-    need(2<=len(names)<=8 and len(set(names))==len(names),'每場 2–8 位不重複成員')
+    need((len(names)==1 if mode=="solo" else 2<=len(names)<=8) and len(set(names))==len(names),'每場 2–8 位不重複成員')
     for n in names:
         need(n in profiles and profiles[n]['enabled'] and (not line or profiles[n]['line']),'成員不存在、未啟用或未開放 LINE')
     host=host or names[0]
@@ -180,7 +183,9 @@ def compile_plan(mode,members=DEFAULT,host=None,reviewer=None,line=False):
     def add(n,label,task,cut=None):
         p=profiles[n]
         steps.append(dict(who=n,label=label,task=task,cut=len(steps) if cut is None else cut,agent=p))
-    if mode=='roundtable':
+    if mode=='solo':
+        add(host,'單席回答','獨立回答問題，標示不確定性與驗證方式。')
+    elif mode=='roundtable':
         for n in names:add(n,'獨立提案','依自己的專業獨立提出方案、假設和驗證方式。',0)
         for n in names:add(n,'交叉評論','引用其他成員的一項提案，提出具體反例與改進。',len(names))
         add(host,'圓桌總結','列出共識、分歧、缺少的證據和最小試驗。')

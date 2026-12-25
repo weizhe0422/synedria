@@ -1,3 +1,11 @@
+# 4.0.0 · Decision Observatory
+
+- Inspect per-turn memory and evidence identifiers, latency, attempts and optional reported usage. Filter demo vs live.
+- Grant local observers and proposers scoped access. Owner review stays separate from execution.
+- Enforce planned-call limits and reject stale policy previews. Suggest solo or council workflows.
+- Find related cases with local text and title ranking. Count outcomes by item and latest verdict.
+- Existing meeting schemas are unchanged. Read the [operator guide](docs/OPERATIONS.md) for the separate private control store.
+
 # 3.0.0 · Decision follow-up
 
 - Studio review inbox with seven-day lookahead, append-only acknowledgement and renewed warnings.
