@@ -44,3 +44,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:9px 0 18px}o
 .fact{display:grid;grid-template-columns:7em 1fr;gap:10px;padding:.5rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .fact b,#notes{color:var(--violet)}.decision h2,#issue,#notes{overflow-wrap:anywhere}
 #findDecision{margin-top:16px}
+#live4 section, #live4 + section{margin:1rem 0;min-width:0}
+.flow4,.scroll4{display:flex;overflow:auto;gap:1.2rem;padding:.8rem 0}
+.node4{position:relative;display:grid;min-width:9rem;padding:.9rem;background:var(--field);border:1px solid var(--line);border-radius:12px}
+.node4:not(:first-child):before{content:'';position:absolute;right:100%;top:50%;width:1.2rem;border-top:2px solid var(--violet)}
+.node4.hot{border-color:var(--pink)}
+.scroll4 table{width:100%;white-space:nowrap;border-collapse:collapse}
+.scroll4 td,.scroll4 th{text-align:left;padding:.65rem;border-bottom:1px solid var(--line)}
+.scroll4 th{color:var(--violet);font-size:.9rem}
+.topic4{white-space:pre-wrap;overflow-wrap:anywhere}
+#live4 .banner{display:flex;flex-wrap:wrap;justify-content:space-between}
+.flow4 button{flex-shrink:0}.flow4 button.primary{border-color:var(--pink)}

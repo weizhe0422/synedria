@@ -3,7 +3,7 @@ import re,json
 import roster,council
 from gateway040 import need
 
-TYPES={'快議':('roundtable','quick'),'盲評':('roundtable','blind'),'圓桌':('roundtable','standard'),'辯論':('debate','standard'),'分工':('team','standard')}
+TYPES={'單席':('solo','standard'),'快議':('roundtable','quick'),'盲評':('roundtable','blind'),'圓桌':('roundtable','standard'),'辯論':('debate','standard'),'分工':('team','standard')}
 GROUPS=[
  ('資料庫|交易|sqlite|程式|測試|sql|工程|驗收|debug','測試|工程|驗收|資料庫'),
  ('架構|設計|規格|整合|搬遷|系統','架構|整合|主持'),

@@ -78,6 +78,9 @@ def call(db,cfg,h,i,info,invoke,retry=False):
             return entry['body']
         need(retry,'上次模型呼叫結果不明，可能已計費，未重送。確認風險後才使用 resume --retry-unknown')
     row=dict(who=cfg['steps'][i]['who'],state='calling',input=sig,attempts=(entry or {}).get('attempts',0)+1)
+    import observatory
+    row.update(context=observatory.capture(info,cfg),started=int(time.time()))
+    observatory.usage.set(None)
     cfg['trace'][str(i)]=row
     checkpoint(db,cfg,seq)
     t=time.monotonic()
@@ -86,6 +89,7 @@ def call(db,cfg,h,i,info,invoke,retry=False):
         row.update(state='unknown',error=type(exc).__name__)
         checkpoint(db,cfg,seq)
         raise
+    if observatory.usage.get():row['usage']=observatory.usage.get()
     row.update(state='saved',body=body,chars=len(body),elapsed_ms=int((time.monotonic()-t)*1000))
     checkpoint(db,cfg,seq)
     return body

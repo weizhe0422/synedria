@@ -19,7 +19,7 @@ def dispatch(c,uid,live,x):
         if op=='draft':
             topic=x['topic'].strip()
             need(topic and not topic.startswith('@'),'Topic required')
-            mode={'quick':'快議','roundtable':'圓桌','debate':'辯論','blind':'盲評','team':'分工'}[x['mode']]
+            mode={'solo':'單席','quick':'快議','roundtable':'圓桌','debate':'辯論','blind':'盲評','team':'分工'}[x['mode']]
             names=x['agents']
             need(isinstance(names,list) and all(re.fullmatch('[a-zA-Z][a-zA-Z_0-9]*',n) for n in names),'Invalid agent')
             cmd=mode+' @'+','.join(names)+' '+topic

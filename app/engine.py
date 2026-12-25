@@ -127,7 +127,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria 3.0.0 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria 4.0.0 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
             rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]
@@ -137,13 +137,14 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
                 label={'queued':'排隊','calling':'執行中','unknown':'待查 unknown','done':'完成','cancelled':'取消'}[state]
                 lines.append(f'K{number:03} · {label} · {desc}\n{title.splitlines()[0][:32]} · {sid}')
             return message('\n'.join(lines) or '尚未開始',*[(f'K{num:03} 報告',f'報告 {sid}') for sid,state,_,num,_ in rows if state=='done'])
-        if re.match(r'^(快議|圓桌|盲評|辯論|分工|自動)\s+\S',cmd):
+        if re.match(r'^(單席|快議|圓桌|盲評|辯論|分工|自動)\s+\S',cmd):
             topic,cfg,memo=plan(c,cmd,context or "",source=source,language=language,budget=budget,original=root,packet=isinstance(incident,dict) and "refs" in incident)
             if incident is not None:
                 need(source=='Studio' and not context,'須由案件頁啟動')
                 __import__('incidents').prepare(c,P,who,incident,cfg,topic)
                 cfg.pop('skills',None)
             if context:cfg.update(original_question=root,parent_sid=sid)
+            __import__('observatory').guard(P,cfg,topic+'\n'+'\n'.join(m['content'] for m in memo),True)
             cfg['source']=source.split(':')[0]
             need(len(topic)<=16800,'含前場內容超出上限')
             sid=secrets.token_hex(8)
@@ -156,7 +157,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
             destination='SQLite 和 Room' if runtime.room else 'SQLite'
             notice='摘要推播至 LINE。' if runtime.notify else '結果在工作台查閱。'
             sharing='上述服務將收到議題、相關記憶、功能、席位資訊與討論內容。' if runtime.mode!='demo' else '此場無外部模型呼叫。'
-            title=dict(debate='辯論',team='分工').get(cfg['mode'],council.describe(cfg))
+            title=dict(solo='單席',debate='辯論',team='分工').get(cfg['mode'],council.describe(cfg))
             text=f"{status}\n輸出：{cfg['output_language']} · 記憶 {len(memo)} 筆 / {sum(len(m['content']) for m in memo)} 字\n{title} · {n} 次 · {cfg['host']} 主持\n"+roster.details(cfg)+'\n議題：'+topic+'\n共享專案記憶：'+facts+f'\n{sharing}盲評隱藏名單，原文仍記名存入 {destination}。{notice}\n3 分鐘內回覆「確認 '+code+'」或「取消」'
             if cfg.get('incident'):text+='\n案件盲評 · 首輪僅提供選取的證據，互評起才提供所列核准記憶。'
             if cfg.get('skills'):text+='\n技能：'+dump(cfg['skills'])
@@ -189,6 +190,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
             if meta['live']!=live or time.time()>meta['expiry']:return message('已過期或模式改變，請重送議題。')
             if not live:return message('預演成功，未建立會議、未呼叫模型。')
             cfg=meta['cfg']
+            __import__('observatory').guard(P,cfg,topic)
             if cfg.get('runtime',runtime.service() if runtime.mode=='legacy' else None)!=runtime.service():return message('模式已變，請重建草稿')
             try:roster.check_live(cfg,line=True)
             except ValueError:return message('名單、模型或工具已變更，請在 Mac 檢查後重建草稿。')
@@ -239,6 +241,7 @@ def perform(c,uid,sid,retry=False):
     n=len(cfg['steps'])
     memo=knowledge.select(c,P,topic,cfg.get('memory_budget','standard'))
     def validate():
+        __import__('observatory').guard(P,cfg,topic)
         roster.check_live(cfg,line=True)
         need(g.owner(c,runtime.identity(uid),uid)==who,'身分已變更')
         need(knowledge.digest(knowledge.select(c,P,topic,cfg.get('memory_budget','standard')))==cfg['memory_hash'],'記憶已變更，請另開會議')
@@ -288,6 +291,7 @@ def perform(c,uid,sid,retry=False):
                 if cfg.get('source')=='Studio':time.sleep(1.6)
                 return extension.simulate(cfg,i,info)
             return k.final_answer(sid,h,step,info,'') if i==n-1 else k.ask(step,info,'',False)
+        __import__('observatory').guard(P,cfg,dump(info))
         with session.capture(sid):
             answer=council.call(c,cfg,h,i,info,invoke,retry)
         retry=False

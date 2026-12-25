@@ -1,4 +1,5 @@
 """Private Studio, bound only to loopback. No HTTP administration on the webhook port."""
+import observatory as obs
 import runtime,os,secrets,json,re,hmac,contextlib,threading,time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
@@ -90,14 +91,26 @@ def server(uid,live,port=8791):
         def do_POST(self):
             if self.path not in ('/api','/api/v2'):return self.send(404,{})
             value=self.headers.get('Authorization','')
-            if not value.isascii() or not hmac.compare_digest(value,'Bearer '+token()):return self.send(403,{'error':'請核對 Studio 登入碼'})
+            principal=('owner','owner') if value.isascii() and hmac.compare_digest(value,'Bearer '+token()) else obs.authenticate(e.P,value)
+            if not principal:return self.send(403,{'error':'請核對 Studio 登入碼'})
             try:
                 need(self.headers.get_content_type()=='application/json','格式錯誤')
                 n=int(self.headers.get('Content-Length','0'))
                 need(0<n<=131072,'輸入太長')
                 data=json.loads(self.rfile.read(n))
                 with e.db() as c:
-                    if self.path=='/api/v2':
+                    user,role=principal
+                    op=data['op']
+                    if role!='owner' and (self.path!='/api' or op not in ('state','observe','submit') or (op=='submit' and role!='proposer')):
+                        return self.send(403,{'error':'權限不足'})
+                    if op=='state' and role!='owner':
+                        answer=dict(role=role)
+                    elif op=='observe':
+                        answer=obs.report(c,e.P,g.owner(c,runtime.identity(uid),uid),user,role,data.get('scope','all'))
+                    elif op in ('submit','resolve','rule'):
+                        answer=obs.control(e.P,user,role,data)
+                    elif op=='route':answer=obs.route(e.P,data['topic'])
+                    elif self.path=='/api/v2':
                         import public_api
                         answer=public_api.dispatch(c,uid,live,data)
                     else:answer=api(c,uid,live,data)

@@ -70,8 +70,8 @@ def local(uid):
 
 def main():
     os.umask(0o077)
-    ap=argparse.ArgumentParser(prog='synedria',description='Synedria 3.0.0 • Private AI council')
-    ap.add_argument('--version',action='version',version='3.0.0')
+    ap=argparse.ArgumentParser(prog='synedria',description='Synedria 4.0.0 • Private AI council')
+    ap.add_argument('--version',action='version',version='4.0.0')
     sub=ap.add_subparsers(dest='cmd',required=True)
     for cmd in ('init','restore','demo','serve','recover'):
         a=sub.add_parser(cmd)
@@ -83,6 +83,9 @@ def main():
             a.add_argument('--line',action='store_true')
             a.add_argument('--openab',action='store_true')
         if cmd=='recover':a.add_argument('sid')
+    member=sub.add_parser('member')
+    member.add_argument('name')
+    member.add_argument('role',choices=['observer','proposer','revoke'])
     for cmd in ('setup','start','status','token','rotate','snapshot','link-line','upgrade-cases'):sub.add_parser(cmd)
     for cmd in ('mcp','reviews'):
         sub.add_parser(cmd).add_argument('--details', action='store_true')
@@ -134,6 +137,7 @@ def main():
     if a.cmd=='demo' and not k.FILE.exists():fresh(a.project)
     need(k.FILE.exists() and (k.ROOT/'project').is_file(),'Run ./synedria setup first')
     e.P=(k.ROOT/'project').read_text().strip()
+    if a.cmd=='member':return print(__import__('observatory').member(e.P,a.name,a.role))
     if a.cmd in ('mcp','reviews'):
         import followup
         if a.cmd=='mcp':return followup.serve(e.P,a.details)

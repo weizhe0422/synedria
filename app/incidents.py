@@ -228,7 +228,7 @@ def index_cases(c,p,o,query):
             if d.get('key'):
                 decisions.setdefault(d['key'].casefold(),[]).append((cid,d['text']))
             if keys:
-                body=d.get('key','')+' '+' '.join(' '.join([r.get('text',''),r.get('lesson',''),r.get('test','')]+[i['text'] for i in r.get('items',[])]) for r in rows)
+                body=rows[0]['title']+' '+d.get('key','')+' '+' '.join(' '.join([r.get('text',''),r.get('lesson',''),r.get('test','')]+[i['text'] for i in r.get('items',[])]) for r in rows)
                 idx.execute('insert into hits values(?,?)',(cid,' '.join(terms(body))))
         for key,group in decisions.items():
             if len({v for _,v in group})>1:
@@ -237,7 +237,14 @@ def index_cases(c,p,o,query):
         if keys:
             try:matches=[i for i, in idx.execute('select cid from hits where hits match ? order by rank',(' OR '.join('"'+k+'"' for k in keys),))]
             except sqlite3.OperationalError:matches=[i for i,b in idx.execute('select * from hits') if set(keys).intersection(b.split())]
-            return [results[i] for i in matches]
+            # Combine lexical rank with title similarity and exact decision-key matches.
+            q=set(keys)
+            def score(pair):
+                rank,cid=pair
+                title=set(terms(results[cid]['title']))
+                return 1/(10+rank)+len(q & title)/max(len(q | title),1)+int(cid in exact)
+            exact={i for i,_ in decisions.get(query.strip().casefold(),[])}
+            return [results[i] for _,i in sorted(enumerate(matches),key=score,reverse=True)]
         return sorted(results.values(),key=lambda r:not r['flags'])
     finally:idx.close()
 
