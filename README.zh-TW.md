@@ -1,6 +1,8 @@
-# Synedria 3.0.0 社群版
+# Synedria 4.0.0 社群版
 
-[3.0 操作指南](docs/OPERATIONS.md) · 決策追蹤、唯讀 MCP、選用 Meta Muse、macOS 登入常駐與加密備份副本。
+Studio 監控中心提供執行路徑、用量估算、提案分權與決策回填統計。工作台可依題建議單席或議會。
+
+[4.0 操作指南](docs/OPERATIONS.md) · 決策追蹤、唯讀 MCP、選用 Meta Muse、macOS 登入常駐與加密備份副本。
 
 搜尋舊案、核對證據行號，追蹤前提失效和異議。[複審與加密備份](docs/INCIDENT.md) · [五組盲評](docs/INCIDENT-PILOT.md)。Schema 6 不需遷移，更新前先排空工作。
 
@@ -20,7 +22,7 @@ curl -fsSL https://weizhe0422.github.io/synedria/install.sh | sh
 
 [English](README.md) · [系統架構](docs/ARCHITECTURE.md) · [安全邊界](SECURITY.md) · [資料搬遷](docs/MIGRATION.md) · [參與開發](CONTRIBUTING.md)
 
-單人自架的多 Agent 會議工作台。可比較提案、追蹤分歧、審核長期記憶。此版供評估，建議先用模擬資料驗證，Studio 僅供本機使用。
+單一擁有者、可分權提案的自架的多 Agent 會議工作台。可比較提案、追蹤分歧、審核長期記憶。此版供評估，建議先用模擬資料驗證，Studio 僅供本機使用。
 
 支援 Python 3.11 以上、macOS 或 Linux。預設資料在 ~/.synedria，沒有連到舊版 ~/Kairos。請在解壓目錄執行。
 

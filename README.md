@@ -1,6 +1,8 @@
-# Synedria 3.0.0 · Community Edition
+# Synedria 4.0.0 · Community Edition
 
-[3.0 operations guide](docs/OPERATIONS.md) · Review inbox, read-only MCP, optional Meta Muse, macOS login service and encrypted snapshot exports.
+Open Observatory for per-turn evidence, usage estimates, team approvals and outcome counts. Choose a single answer or a council with a rule-based route suggestion.
+
+[4.0 operations guide](docs/OPERATIONS.md) · Review inbox, read-only MCP, optional Meta Muse, macOS login service and encrypted snapshot exports.
 
 Search local cases, trace evidence lines and revisit disputed assumptions. [Review guide](docs/INCIDENT.md) · [Five-arm pilot](docs/INCIDENT-PILOT.md). Existing Schema 6 workspaces need no migration. Drain jobs before updating.
 
@@ -50,7 +52,7 @@ export SYNEDRIA_HOME="$HOME/.synedria-research"
 ./synedria serve
 ```
 
-The local server defaults to simulation. Stop it before changing modes. Use `./synedria serve --live` to enable actual providers after inspecting their permissions, prices and privacy terms. Running the server can pick up already confirmed queued jobs. New jobs require confirmation in the originating channel within 180 seconds. An API token holder has owner rights including confirmation. Only one pending draft per owner is kept. Default ports are 8891 for Studio, 8787 for optional messaging, and 8790 for optional OpenAB.
+The local server defaults to simulation. Stop it before changing modes. Use `./synedria serve --live` to enable actual providers after inspecting their permissions, prices and privacy terms. Running the server can pick up already confirmed queued jobs. New jobs require confirmation in the originating channel within 180 seconds. The Studio owner token holder has owner rights including confirmation. Only one pending draft per owner is kept. Default ports are 8891 for Studio, 8787 for optional messaging, and 8790 for optional OpenAB.
 
 ## Meetings
 
@@ -62,7 +64,7 @@ The local server defaults to simulation. Stop it before changing modes. Use `./s
 | Debate | 辯論 | Advocate, challenger, reviewer, judge |
 | Team | 分工 | Assign, write, review, integrate |
 
-2–8 unique names, up to 12 steps. Debate requires four. Blind review needs three distinct backend configurations or more. Authors can be identifiable from their writing. Raw transcripts retain identities. Team delivers text. Inspect status, elapsed milliseconds, character count and attempts in recent jobs. Review structural checks separately from factual correctness. Continue or switch to debate from a completed job. The original question and up to 600 characters of selected complete summary lines cross the boundary. Older truncated history cannot be reconstructed automatically.
+Solo accepts one seat. Other modes accept 2–8 unique names, up to 12 steps. Debate requires four. Blind review needs three distinct backend configurations or more. Authors can be identifiable from their writing. Raw transcripts retain identities. Team delivers text. Inspect status, elapsed milliseconds, character count and attempts in recent jobs. Review structural checks separately from factual correctness. Continue or switch to debate from a completed job. The original question and up to 600 characters of selected complete summary lines cross the boundary. Older truncated history cannot be reconstructed automatically.
 
 Templates live in app/teams.json. Copy to $SYNEDRIA_HOME/teams.json for overrides. A template selects mode and roster, and supplies a writing hint. It never changes an existing question. A skill is a trusted, local instruction of up to 360 characters stored in skills/NAME.txt under the data root. It does not grant tools or permissions.
 
