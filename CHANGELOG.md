@@ -1,3 +1,9 @@
+# Synedria Community Edition v1.0.0-beta.2 · Discord Council
+
+- Optional dedicated Nyx Gateway bot and channel webhook. Owner-only threads, six meeting modes, individual seat markers, pause/resume and notes.
+- Follow up using a completed Discord meeting, check review counts and monitor the same job in Studio. Existing LINE and DM commands retained.
+- No database migration. Stop services and back up before updating. SDK transport simulated only. See [Discord setup](docs/DISCORD.md).
+
 # Synedria Community Edition v1.0.0-beta.1
 
 Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1) · [Previous releases](https://github.com/weizhe0422/synedria/releases)

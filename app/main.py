@@ -43,7 +43,7 @@ def link():
             c.execute("update jobs set state='cancelled' where mode='draft46' and state='queued'")
         manager.save(manager.CREDS,e.dump(dict(uid=uid,secret=secret,token=token,tunnel='')).encode())
 
-def local(uid):
+def local(uid,discord_service=None):
     stop=threading.Event()
     with line.lock('.line46.lock'),studio.server(uid,True,runtime.port) as http:
         http.timeout=.4
@@ -59,6 +59,8 @@ def local(uid):
                     except BlockingIOError:continue
                     except Exception as err:print('Worker',type(err).__name__,flush=True)
         tasks=[threading.Thread(target=work),threading.Thread(target=vault.scheduled,args=(stop,))]
+        if discord_service:
+            tasks.append(threading.Thread(target=discord_service,args=(stop,)))
         for sig in (signal.SIGTERM,signal.SIGINT):signal.signal(sig,lambda *_:stop.set())
         for t in tasks:t.start()
         print('Studio ready',runtime.mode,'http://127.0.0.1:'+str(runtime.port),flush=True)
@@ -70,8 +72,8 @@ def local(uid):
 
 def main():
     os.umask(0o077)
-    ap=argparse.ArgumentParser(prog='synedria',description='Synedria Community Edition v1.0.0-beta.1 • Private AI council')
-    ap.add_argument('--version',action='version',version='1.0.0-beta.1')
+    ap=argparse.ArgumentParser(prog='synedria',description='Synedria Community Edition v1.0.0-beta.2 • Private AI council')
+    ap.add_argument('--version',action='version',version='1.0.0-beta.2')
     sub=ap.add_subparsers(dest='cmd',required=True)
     for cmd in ('init','restore','demo','serve','recover'):
         a=sub.add_parser(cmd)
@@ -83,6 +85,11 @@ def main():
             a.add_argument('--line',action='store_true')
             a.add_argument('--openab',action='store_true')
         if cmd=='recover':a.add_argument('sid')
+    sub.add_parser('discord-setup')
+    dc=sub.add_parser('discord',help='Nyx Discord Council + local Studio')
+    dc.add_argument('--live',action='store_true')
+    dc.add_argument('--register',action='store_true',help='Register dedicated Nyx guild commands')
+    dc.add_argument('--port',type=int)
     member=sub.add_parser('member')
     member.add_argument('name')
     member.add_argument('role',choices=['observer','proposer','revoke'])
@@ -137,6 +144,12 @@ def main():
     if a.cmd=='demo' and not k.FILE.exists():fresh(a.project)
     need(k.FILE.exists() and (k.ROOT/'project').is_file(),'Run ./synedria setup first')
     e.P=(k.ROOT/'project').read_text().strip()
+    if a.cmd in ('discord','discord-setup'):
+        need(not runtime.local_only,'Local-only mode disables Discord')
+        import discord_council as dc
+        if a.cmd=='discord-setup':
+            with line.lock('.line46.lock'):return dc.configure()
+        need(os.environ.get('KAIROS_CONTAINER')!='1','Use a dedicated host for Discord')
     if a.cmd=='member':return print(__import__('observatory').member(e.P,a.name,a.role))
     if a.cmd in ('mcp','reviews'):
         import followup
@@ -191,7 +204,10 @@ def main():
         from setup_ui import signature
         print(signature())
         print('Private Studio token:',studio.token())
-    return local(uid)
+    if a.cmd=='discord':
+        runtime.discord_enabled=True
+        print('Discord Council ·',runtime.mode,'· Discord receives meeting content. Waiting for Nyx login.',flush=True)
+    return local(uid,dc.service(uid,a.register) if a.cmd=="discord" else None)
 
 if __name__=='__main__':
     try:main()

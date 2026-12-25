@@ -1,14 +1,16 @@
-# Synedria Community Edition v1.0.0-beta.1
+# Synedria Community Edition v1.0.0-beta.2
 
-[![Community Edition v1.0.0-beta.1](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.1-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1)
+[![Community Edition v1.0.0-beta.2](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.2-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.2) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.2)
 
 召集你的 AI 團隊，記住每次決策的理由。
 
-**[下載 CE 測試版 ZIP](https://github.com/weizhe0422/synedria/releases/download/ce-v1.0.0-beta.1/Synedria-CE-1.0.0-beta.1.zip)** · [安裝指南](https://weizhe0422.github.io/synedria/) · [發行說明與校驗檔](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1) · [歷史版本](https://github.com/weizhe0422/synedria/releases)
+**[下載 CE 測試版 ZIP](https://github.com/weizhe0422/synedria/releases/download/ce-v1.0.0-beta.2/Synedria-CE-1.0.0-beta.2.zip)** · [安裝指南](https://weizhe0422.github.io/synedria/) · [發行說明與校驗檔](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.2) · [歷史版本](https://github.com/weizhe0422/synedria/releases)
+
+[Discord Council · Nyx 設定指南](docs/DISCORD.md)　選配的私人伺服器入口，僅限擁有者。確認後開討論串，逐席發言，可暫停並在 Studio 補充。免 LINE。尚未驗證真實投遞。
 
 > 新使用者請從上方的 CE 公開測試版開始。GitHub 標示為 Latest 的 4.0.0 屬於舊版系列。
 
-社群版沿用 4.0.0 的功能，獨立編號。官網安裝程式預設安裝 CE 測試版。固定版本請指定 `ce-v1.0.0-beta.1`，僅在同一系列內比較版號。切換前請排空任務、停止服務並備份工作區與私人設定。Schema 5、6 均維持原樣。
+社群版沿用 4.0.0 的功能，獨立編號。官網安裝程式預設安裝 CE 測試版。固定版本請指定 `ce-v1.0.0-beta.2`，僅在同一系列內比較版號。切換前請排空任務、停止服務並備份工作區與私人設定。Schema 5、6 均維持原樣。
 
 Studio 監控中心提供執行路徑、用量估算、提案分權與決策回填統計。工作台可依題建議單席或議會。
 

@@ -27,7 +27,7 @@ def state(c,uid,live):
         version=k.revision(c,(e.P,'project',key)),expected=rev) for i,key,b,o,s,u,r,base,by,at,rev in
         c.execute("select id,fact_key,content,origin,status,valid_until,source_ref,supersedes,reviewed_by,reviewed_at,expected_revision from memories where project=? and scope='project' order by id desc",(e.P,))]
     snaps=[dict(name=d.name,ts=int(d.stat().st_mtime)) for d in vault.latest()[:8]]
-    return dict(reviews=__import__("followup").queue(c,e.P,who),schema=c.execute('pragma user_version').fetchone()[0],preferences=runtime.prefs,templates=__import__('extension').templates(),environment=runtime.service(),agents=agents,jobs=jobs,meetings=meetings,memories=memories,backups=snaps,live=live,project=e.P)
+    return dict(discord_enabled=getattr(runtime,'discord_enabled',False),reviews=__import__("followup").queue(c,e.P,who),schema=c.execute('pragma user_version').fetchone()[0],preferences=runtime.prefs,templates=__import__('extension').templates(),environment=runtime.service(),agents=agents,jobs=jobs,meetings=meetings,memories=memories,backups=snaps,live=live,project=e.P)
 def api(c,uid,live,x):
     import session
     owner=g.owner(c,runtime.identity(uid),uid)

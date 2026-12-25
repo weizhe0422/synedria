@@ -69,7 +69,7 @@ def plan(c,cmd,context='',*,packet=False,source='LINE',language='auto',budget='s
         members,topic=parts
     limit=16000 if packet else 8000 if source in ('Studio','API') else 1200
     need(1<=len(topic)<=limit and topic==k.clean(topic),f'議題限 1–{limit} 字')
-    need(source in ('Studio','API') or budget=='standard','此入口僅支援標準記憶')
+    need(source in ('Studio','API') or budget=='standard' or (source.startswith('Discord:') and budget=='none'),'此入口僅支援標準記憶')
     output=knowledge.language(original or topic,language)
     topic+=context
     mode,variant=teams.TYPES[style]
@@ -84,7 +84,7 @@ def plan(c,cmd,context='',*,packet=False,source='LINE',language='auto',budget='s
         for s in cfg['steps']:
             if s['agent']['adapter']=='plugin':
                 s['provider_digest']=extension.digest(s['agent']['model'])
-    extension.skills(cfg)
+    if not source.startswith('Discord:'):extension.skills(cfg)
     if any(m['key'].startswith('kb.') for m in memo):
         for step in cfg['steps']:
             step['task']+=' 使用知識來源時附上 [M編號]「逐字引文」，引文至少八字，禁止捏造。'
@@ -127,7 +127,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria Community Edition v1.0.0-beta.1 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria Community Edition v1.0.0-beta.2 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
             rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]
@@ -154,6 +154,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
             facts='\n'.join(f"M{x['id']} [{x['origin']}] {x['content']}" for x in memo) or '無'
             status='真實模式，確認後可能計費' if live else '預演，確認不呼叫模型'
             if runtime.mode=='demo':status='離線示範 · 固定模擬回覆，無模型費用。'
+            if source.startswith('Discord:') and runtime.mode=='demo':status='Discord 連線示範 · 固定模擬回覆，無模型費用。'
             destination='SQLite 和 Room' if runtime.room else 'SQLite'
             notice='摘要推播至 LINE。' if runtime.notify else '結果在工作台查閱。'
             sharing='上述服務將收到議題、相關記憶、功能、席位資訊與討論內容。' if runtime.mode!='demo' else '此場無外部模型呼叫。'
@@ -288,7 +289,7 @@ def perform(c,uid,sid,retry=False):
         if step['label']=='執行子任務':info['assignment']=k.assignment(h[1][2],step['who'])
         def invoke():
             if runtime.mode=='demo':
-                if cfg.get('source')=='Studio':time.sleep(1.6)
+                if cfg.get('source') in ('Studio','Discord'):time.sleep(1.6)
                 return extension.simulate(cfg,i,info)
             return k.final_answer(sid,h,step,info,'') if i==n-1 else k.ask(step,info,'',False)
         __import__('observatory').guard(P,cfg,dump(info))
