@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Synedria 4.0 — Decision Observatory</title>
+<title>Synedria Community Edition v1.0.0-beta.1 — Decision Observatory</title>
 <meta name="description" content="Run an incident review on your own machine. Replay the evidence, compare hypotheses and check predictions against outcomes.">
 <meta name="theme-color" content="#0b0911"><link rel="icon" href="owl-icon.svg"><link rel="stylesheet" href="style.css?v=40">
 <style>
@@ -50,24 +50,24 @@ body:has(#screenView[open]){overflow:hidden}
 <a class="brand" href="#home"><img src="synedria.svg?v=owl" width="43" height="43" alt="">Synedria</a>
 <nav><a href="#features" data-zh="功能">Features</a><a class="benchLink" href="benchmark.html" data-zh="公開評測">Benchmark</a><a href="#modes" data-zh="議事模式">Modes</a><a href="#guide" data-zh="使用指南">Docs</a></nav>
 <button id="lang" aria-label="Switch language">繁中</button>
-<a class="source" href="Synedria-4.0.0.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-zh="原始碼">Source</span></a>
+<a class="source" href="Synedria-CE-1.0.0-beta.1.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-zh="原始碼">Source</span></a>
 </div></header>
 <main id="home">
 <section class="hero wrap">
 <figure class="visual"><div class="orbits"><img src="synedria.svg?v=owl" alt="Nyx" fetchpriority="high"></div><figcaption>NYX <span>/</span> <span data-zh="議會夜梟">THE COUNCIL OWL</span></figcaption></figure>
-<div class="intro"><div class="eyebrow"><i></i> SYNEDRIA 4.0.0 <span>/</span> COMMUNITY EDITION</div>
+<div class="intro"><div class="eyebrow"><i></i> COMMUNITY EDITION <span>/</span> v1.0.0-beta.1 · PUBLIC BETA</div>
 <h1><span data-zh="追蹤每一席，">Trace the work.</span><br><em data-zh="驗證每個決策。">Check the call.</em></h1>
-<p data-zh="從一個問題開始，選擇單席回答或多模型議會。查看每一席讀過的證據，讓同事提交議題，再用實際結果檢驗當初的預測。">Start with one answer or a full council. See which evidence each agent received, review your team’s proposals and check predictions against real outcomes.</p>
+<p data-zh="召集你的 AI 團隊，記住每次決策的理由。選擇單席回答或多模型議會。查看每一席讀過的證據，讓同事提交議題，再用實際結果檢驗當初的預測。">Bring your AI agents together. Remember why you decided. See which evidence each agent received, review your team’s proposals and check predictions against real outcomes.</p>
 <div class="install" id="install">
 <div class="tabs"><button data-method="curl" aria-pressed="true">curl</button><button data-method="zip" aria-pressed="false">ZIP</button><span>macOS · Linux</span></div>
 <div class="cmd"><b>$</b><code id="command">curl -fsSL https://weizhe0422.github.io/synedria/install.sh | sh</code><button id="copy" aria-label="Copy command" title="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg></button></div>
 <div class="hint" id="curl"><span data-zh="需要 Python 3.11+">Requires Python 3.11+</span> <span>·</span> <a href="install.sh" download data-zh="下載並檢閱腳本">Inspect installer</a></div>
-<div class="hint" id="zip" hidden><a href="Synedria-4.0.0.zip" download data-zh="下載 ZIP">Download ZIP</a> <span data-zh="解壓縮至 Downloads 後執行上方指令">then extract in Downloads before running.</span></div>
+<div class="hint" id="zip" hidden><a href="Synedria-CE-1.0.0-beta.1.zip" download data-zh="下載 ZIP">Download ZIP</a> <span data-zh="解壓縮至 Downloads 後執行上方指令">then extract in Downloads before running.</span></div>
 <output aria-live="polite"></output></div>
 </div></section>
 <section class="compat"><div class="wrap"><small data-zh="支援後端">WORKS WITH</small><strong>Claude</strong><strong>Codex</strong><strong>Gemini</strong><strong>Grok</strong><strong>Muse</strong><span data-zh="相容 Chat Completions 的 API">Chat Completions API</span></div></section>
 <section class="wrap part" id="features" aria-labelledby="feature-heading">
-<div class="eyebrow"><i></i> 01 / <span data-zh="4.0 核心功能">FEATURES IN 4.0</span></div>
+<div class="eyebrow"><i></i> 01 / <span data-zh="社群版核心功能">COMMUNITY EDITION FEATURES</span></div>
 <h2 id="feature-heading" data-zh="從選擇席位到驗證決策">From the first question to the outcome.</h2>
 <p class="galleryNote" data-zh="以下為 v4.0 繁中介面實拍，使用合成案例。點圖放大，再點一下可查看原尺寸。">Explore the actual v4.0 interface in Traditional Chinese with synthetic cases. Open a screenshot, then tap the image to zoom.</p>
 <div class="features">
@@ -90,7 +90,7 @@ body:has(#screenView[open]){overflow:hidden}
 <h3 data-zh="查找相似事故，驗證異議">Check past predictions</h3>
 <p data-zh="以標題、決策鍵與全文搜尋本機舊案，逐條回填預測與異議的驗證結果。盲評提示不會自動帶入歷史結論。">Find related local cases by title, decision key or full text. Record a verdict for each prediction or objection. Blind review prompts omit past outcomes by default.</p></article>
 </div>
-<div class="links"><a href="OPERATIONS.md.txt" data-zh="監控與團隊權限指南 →">Observatory and access guide →</a><a href="#modes" data-zh="比較六種討論方式 →">Compare six meeting modes →</a><a href="https://github.com/weizhe0422/synedria/releases/tag/v4.0.0" data-zh="4.0.0 發行說明 ↗">4.0.0 release notes ↗</a></div>
+<div class="links"><a href="OPERATIONS.md.txt" data-zh="監控與團隊權限指南 →">Observatory and access guide →</a><a href="#modes" data-zh="比較六種討論方式 →">Compare six meeting modes →</a><a href="https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1" data-zh="公開測試版說明 ↗">Beta release notes ↗</a><a href="https://github.com/weizhe0422/synedria/releases" data-zh="歷史版本 ↗">All releases ↗</a></div>
 </section>
 <section class="wrap part" id="council"><div class="eyebrow">02 / <span data-zh="議會工作流程">COUNCIL WORKFLOW</span></div>
 <h2 data-zh="從提問到決策，全程由你主持。">Take the chair.</h2>

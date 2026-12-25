@@ -1,3 +1,11 @@
+# Synedria Community Edition v1.0.0-beta.1
+
+Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
+
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.1` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
+
+CE uses ce-v tags. After CE 1.0.0, patches fix bugs, minor releases add compatible features and major releases signal incompatible public interface changes. Historical releases keep their original tags and artifacts.
+
 # 4.0.0 · Decision Observatory
 
 - Inspect per-turn memory and evidence identifiers, latency, attempts and optional reported usage. Filter demo vs live.

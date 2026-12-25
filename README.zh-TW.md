@@ -1,8 +1,12 @@
-# Synedria 4.0.0 社群版
+# Synedria Community Edition v1.0.0-beta.1
+
+公開測試版 · [CE 發行說明](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1) · [歷史版本](https://github.com/weizhe0422/synedria/releases)
+
+社群版沿用 4.0.0 的功能，獨立編號。官網安裝程式預設安裝 CE 測試版。固定版本請指定 `ce-v1.0.0-beta.1`，僅在同一系列內比較版號。切換前請排空任務、停止服務並備份工作區與私人設定。Schema 5、6 均維持原樣。
 
 Studio 監控中心提供執行路徑、用量估算、提案分權與決策回填統計。工作台可依題建議單席或議會。
 
-[4.0 操作指南](docs/OPERATIONS.md) · 決策追蹤、唯讀 MCP、選用 Meta Muse、macOS 登入常駐與加密備份副本。
+[CE 操作指南](docs/OPERATIONS.md) · 決策追蹤、唯讀 MCP、選用 Meta Muse、macOS 登入常駐與加密備份副本。
 
 搜尋舊案、核對證據行號，追蹤前提失效和異議。[複審與加密備份](docs/INCIDENT.md) · [五組盲評](docs/INCIDENT-PILOT.md)。Schema 6 不需遷移，更新前先排空工作。
 

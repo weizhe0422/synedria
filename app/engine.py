@@ -127,7 +127,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,parent=None,incident=None,language
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria 4.0.0 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria Community Edition v1.0.0-beta.1 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
             rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]

@@ -1,8 +1,12 @@
-# Synedria 4.0.0 · Community Edition
+# Synedria Community Edition v1.0.0-beta.1
+
+Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.1) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
+
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.1` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
 Open Observatory for per-turn evidence, usage estimates, team approvals and outcome counts. Choose a single answer or a council with a rule-based route suggestion.
 
-[4.0 operations guide](docs/OPERATIONS.md) · Review inbox, read-only MCP, optional Meta Muse, macOS login service and encrypted snapshot exports.
+[CE operations guide](docs/OPERATIONS.md) · Review inbox, read-only MCP, optional Meta Muse, macOS login service and encrypted snapshot exports.
 
 Search local cases, trace evidence lines and revisit disputed assumptions. [Review guide](docs/INCIDENT.md) · [Five-arm pilot](docs/INCIDENT-PILOT.md). Existing Schema 6 workspaces need no migration. Drain jobs before updating.
 

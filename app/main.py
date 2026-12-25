@@ -70,8 +70,8 @@ def local(uid):
 
 def main():
     os.umask(0o077)
-    ap=argparse.ArgumentParser(prog='synedria',description='Synedria 4.0.0 • Private AI council')
-    ap.add_argument('--version',action='version',version='4.0.0')
+    ap=argparse.ArgumentParser(prog='synedria',description='Synedria Community Edition v1.0.0-beta.1 • Private AI council')
+    ap.add_argument('--version',action='version',version='1.0.0-beta.1')
     sub=ap.add_subparsers(dest='cmd',required=True)
     for cmd in ('init','restore','demo','serve','recover'):
         a=sub.add_parser(cmd)
