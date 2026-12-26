@@ -1,3 +1,4 @@
+import research
 """Private Studio, bound only to loopback. No HTTP administration on the webhook port."""
 import observatory as obs
 import runtime,os,secrets,json,re,hmac,contextlib,threading,time
@@ -37,6 +38,11 @@ def api(c,uid,live,x):
             row=db.execute("select author,topic from requests where project=? and id=? and status='pending'",(e.P,x['id'])).fetchone()
             need(row,'提案已變動')
             return dict(author=row[0],topic=row[1])
+    if op=='research_tools':return research.catalog()
+    if op=='research':return research.run(e.P,owner,x['tool'],x['query'],x.get('consent'))
+    if op=='sources':
+        row=c.execute('select spec from runs join lab_v1 on seq=first_seq join meetings using(sid) where project=? and sid=?',(e.P,x['id'])).fetchone()
+        return json.loads(row[0]).get('research',[]) if row else []
     if op=='fleet':return __import__('fleet').board(c,e.P,owner)
     if op=='reviews':return __import__('followup').queue(c,e.P,owner)
     if op=='case':return __import__('incidents').api(c,e.P,owner,x)
@@ -51,7 +57,7 @@ def api(c,uid,live,x):
     if op=='search':return __import__('extension').search(c,e.P,x['query'])
     if op=='choose':return teams.suggest(x['topic'],int(x['limit']))
     if op=='command':return e.handle(c,uid,'studio:'+secrets.token_hex(16),x['text'],live,'Studio',
-        parent=x.get('parent'),incident=x.get('incident'),language=x.get('language','auto'),budget=x.get('memory_budget','standard'))
+        research_ids=x.get('research_ids'),parent=x.get('parent'),incident=x.get('incident'),language=x.get('language','auto'),budget=x.get('memory_budget','standard'))
     if op=='backup':return str(vault.snapshot())
     with line.lock('.chair.lock',wait=.3):
         if op=='decision':return session.decision(c,e.P,owner,x)

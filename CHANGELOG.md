@@ -1,3 +1,9 @@
+# Synedria Community Edition v1.0.0-beta.4 · Research Agent
+
+- Owner-only, opt-in GET tools for Brave, Wikipedia and public GitHub repository search.
+- Select evidence at preview, disclose after independent seats and inspect exact citations in meeting history.
+- No schema change. No automatic web access, model-directed actions or full-page retrieval.
+
 # Synedria Community Edition v1.0.0-beta.3 · Agent Operations
 
 - Parallel Council for independent proposals and peer reviews, with ordered publication, separate usage and recovery checkpoints.

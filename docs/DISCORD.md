@@ -1,4 +1,4 @@
-# Discord Council · Synedria CE v1.0.0-beta.3
+# Discord Council · Synedria CE v1.0.0-beta.4
 
 Optional, experimental and single-owner. One Nyx app receives slash commands over the Gateway. A dedicated incoming webhook posts complete seat responses into a thread. Studio uses the same local queue. No LINE, tunnel, message-content intent or inbound port is required. SDK delivery has been simulated only.
 
