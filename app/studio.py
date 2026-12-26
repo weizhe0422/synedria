@@ -43,6 +43,8 @@ def api(c,uid,live,x):
     if op=='sources':
         row=c.execute('select spec from runs join lab_v1 on seq=first_seq join meetings using(sid) where project=? and sid=?',(e.P,x['id'])).fetchone()
         return json.loads(row[0]).get('research',[]) if row else []
+    if op=='inspect_job':return __import__('reliability').inspect(c,e.P,owner,x['id'])
+    if op=='resolve_seat':return __import__('reliability').enqueue(c,e.P,owner,x)
     if op=='fleet':return __import__('fleet').board(c,e.P,owner)
     if op=='reviews':return __import__('followup').queue(c,e.P,owner)
     if op=='case':return __import__('incidents').api(c,e.P,owner,x)

@@ -121,7 +121,7 @@ def stop():
             (AGENTS/(LABEL+name+'.plist')).unlink(missing_ok=True)
     print('已停止本版管理的服務，外部服務未動。')
 def status():
-    print('Synedria Community Edition v1.0.0-beta.4 · Room 8790', 'PASS' if roomok() else '不可讀','· LINE 8787','LISTEN' if port(8787) else '未監聽')
+    print('Synedria Community Edition v1.0.0-beta.4.1 · Room 8790', 'PASS' if roomok() else '不可讀','· LINE 8787','LISTEN' if port(8787) else '未監聽')
     for name in SERVICES:
         path=AGENTS/(LABEL+name+'.plist')
         mode=''

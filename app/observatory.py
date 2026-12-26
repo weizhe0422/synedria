@@ -105,7 +105,7 @@ def route(p,topic):
 def capture(info,cfg):
     return dict(memory=['M'+str(m['id']) for m in info.get('memory',[]) if isinstance(m,dict) and 'id' in m],
                 evidence=cfg.get('incident',{}).get('evidence',[]),parent=cfg.get('parent_sid'),
-                messages=len(info.get('discussion',[])),topic_chars=len(info.get('topic','')))
+                research=[r['id'] for r in info.get('research',[])],messages=len(info.get('discussion',[])),topic_chars=len(info.get('topic','')))
 
 def analytics(c,p,o):
     if c.execute('pragma user_version').fetchone()[0]!=6:return {}

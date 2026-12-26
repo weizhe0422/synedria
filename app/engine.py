@@ -1,4 +1,4 @@
-import fleet
+import fleet,reliability
 import teams,runtime,extension,session
 """Single owner LINE meetings on the existing Schema 5 database."""
 import contextlib,fcntl,json,re,secrets,sqlite3,time,uuid
@@ -128,7 +128,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,research_ids=None,parent=None,inci
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria Community Edition v1.0.0-beta.4 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria Community Edition v1.0.0-beta.4.1 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
             rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]
@@ -230,7 +230,10 @@ def interrupt(c,sid,reason):
         row=c.execute("select result from jobs where id=? and state='calling' and mode='line46'",(sid,)).fetchone()
         if not row:return
         data=json.loads(row[0])
-        data['status']=reason+'，未重送。請在 Mac 執行 ./synedria recover '+sid
+        data.pop('resolution',None)
+        env=data.get('cfg',{}).get('runtime',{})
+        flags=(' --live' if env.get('mode')=='live' else '')+(' --line' if env.get('line') else '')+(' --openab' if env.get('openab') else '')
+        data['status']=reason+'，未重送。請在 Mac 執行 synedria recover '+sid+flags
         c.execute("update jobs set state='unknown',result=? where id=?",(dump(data),sid))
         c.execute("update call_intent set state='unknown' where job=?",(sid,))
 def quarantine(c,uid):
@@ -244,7 +247,7 @@ def perform(c,uid,sid,retry=False):
     need(0<=time.time()-data['confirmed']<3600,'等待超過一小時，請人工恢復')
     cfg=data['cfg']
     roster.check_live(cfg,line=True)
-    need(cfg.get('runtime')==runtime.service(),'執行環境改變，請核對原模式')
+    need(reliability.compatible(cfg),'執行環境改變，請核對原模式')
     for step in cfg['steps']:roster.local_guard(step['agent'])
     key=None if runtime.mode=='demo' else k.preflight({s['agent']['adapter'] for s in cfg['steps']})
     n=len(cfg['steps'])
@@ -283,7 +286,13 @@ def perform(c,uid,sid,retry=False):
             with c:c.execute('update lab_v1 set published=1 where seq=?',(seq,))
         i=len(h)-1
         if i==n:break
-        batch=fleet.wave(cfg,i)
+        resolution=data.get('resolution',{})
+        targeted=resolution.get('index')==i
+        choice=resolution.get('action','') if targeted else ''
+        old=cfg.get('trace',{}).get(str(i),{})
+        if old.get('state') in ('unknown','calling') and not (retry or targeted):
+            raise ValueError('另有待核對呼叫')
+        batch=[i] if resolution else fleet.wave(cfg,i)
         step=cfg['steps'][i]
         saved=cfg.get('trace',{}).get(str(i),{}).get('state')=='saved'
         if not saved:
@@ -303,6 +312,7 @@ def perform(c,uid,sid,retry=False):
             knowledge.enrich(info,cfg)
             if step.get('neutral'):
                 info=dict(topic=topic,memory=[],discussion=[('User',topic)],mode='roundtable',output_language=cfg['output_language'])
+            reliability.phase(info,cfg,i)
             if cfg.get('research'):__import__('research').inject(info,cfg,i)
             if step['label']=='執行子任務':info['assignment']=k.assignment(h[1][2],step['who'])
             def invoke():
@@ -317,16 +327,35 @@ def perform(c,uid,sid,retry=False):
         if len(batch)>1:
             fleet.collect(c,cfg,h[0][0],calls,retry)
         info,invoke=calls[i]
+        delegate=None
+        if targeted:
+            need(resolution['owner']==who and old.get('state') in ('unknown','calling'),'復原步驟已變更')
+            if choice!='retry':
+                need(step['label']=='交叉評論' and not cfg.get('incident'),'只允許互評調整')
+            if choice=='skip':
+                old.update(state='saved',skipped=True,body='【人工略過】此席未完成交叉評論，請勿計入共識。',chars=0,elapsed_ms=0,previous=reliability.prior(old))
+            elif choice.startswith('replace:'):
+                delegate=choice.split(':',1)[1]
+                need(cfg.get('style')=='standard' and delegate in cfg['roster'] and delegate!=step['who'],'替補不符')
+                alt=next(s for s in cfg['steps'] if s['who']==delegate)
+                if 'provider_digest' in alt:need(alt['provider_digest']==extension.digest(alt['agent']['model']),'外掛已變動')
+                substitute=dict(step,who=delegate,agent=alt['agent'],task=step['task']+' 本次代替 '+step['who']+'，請避免自評，揭露重複任職。')
+                def invoke():
+                    result=extension.simulate(cfg,i,info) if runtime.mode=='demo' else k.ask(substitute,info,'',False)
+                    return '【'+delegate+' 代評，原席 '+step['who']+'】'+result
+            else:need(choice=='retry','未知復原方式')
         with session.capture(sid):
-            answer=council.call(c,cfg,h,i,info,invoke,retry)
+            answer=council.call(c,cfg,h,i,info,invoke,retry or targeted,delegate)
         # Explicit recovery covers all uncertain seats in the interrupted wave.
         with transaction(c):
-            c.execute('insert into lab_v1(sid,who,body) values(?,?,?)',(sid,step['who'],answer))
+            c.execute('insert into lab_v1(sid,who,body) values(?,?,?)',(sid,cfg['trace'][str(i)].get('delegate',step['who']),answer))
             trace=cfg['trace'][str(i)]
             trace.pop('body',None)
             trace['state']='recorded'
             c.execute('update runs set spec=? where first_seq=?',(dump(cfg),h[0][0]))
     checks=teams.check(cfg,k.current(c,sid)[1])
+    degraded=any(t.get('skipped') or t.get('delegate') for t in cfg['trace'].values())
+    if degraded:checks['原定席位完整參與（有略過或代評）']=False
     if cfg.get('research'):
         citations=[v for row in k.current(c,sid)[1][1+len(cfg['roster']):] for v in __import__('research').verify(row[2],cfg['research'])]
         checks['研究引用存在且逐字吻合（不判定真偽）']=bool(citations) and all(v['matched'] for v in citations)
@@ -334,6 +363,8 @@ def perform(c,uid,sid,retry=False):
     evidence=extension.verify(k.current(c,sid)[1],memo)
     if evidence:checks['引用原文逐字吻合（不判定真偽）']=all(x['matched'] for x in evidence)
     result={'live':data['live'],'evidence':evidence,'environment':runtime.service(),'checks':checks,'range':[h[0][0],seq],'status':f'{n}/{n} 完成'}
+    if degraded:result['status']='降級完成 · 請檢視人工介入紀錄'
+    if 'decisions' in data:result['decisions']=data['decisions']
     result['metrics']=[{k:t[k] for k in ('who','elapsed_ms','chars','attempts')} for t in cfg['trace'].values()]
     if 'incident' in cfg:result.update(cfg=dict(incident=cfg['incident']))
     if 'parent_sid' in cfg:result.update(cfg={key:cfg[key] for key in ('parent_sid','original_question')})

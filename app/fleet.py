@@ -39,10 +39,14 @@ def wave(cfg, start):
 def _run(invoke):
     observatory.usage.set(None)
     tick = time.monotonic()
-    body = invoke()
+    try:body = invoke()
+    except Exception as exc:
+        return exc,int((time.monotonic()-tick)*1000),None
     need(isinstance(body, str) and body.strip(), 'Empty seat response')
     return body, int((time.monotonic()-tick)*1000), observatory.usage.get()
 
+
+import reliability
 
 def collect(db, cfg, seq, calls, retry):
     trace = cfg.setdefault('trace', {})
@@ -59,7 +63,7 @@ def collect(db, cfg, seq, calls, retry):
             need(retry and old['state'] in ('calling','unknown'), '結果不明，未重送')
         trace[key] = dict(input=signature, who=step['who'], state='calling',
                           context=observatory.capture(info,cfg), started=int(time.time()),
-                          attempts=(old or {}).get('attempts',0)+1)
+                          previous=reliability.prior(old),attempts=(old or {}).get('attempts',0)+1)
         tasks[key] = invoke
     if not tasks:
         return
@@ -70,10 +74,12 @@ def collect(db, cfg, seq, calls, retry):
         for future in as_completed(pending):
             row = trace[pending[future]]
             try:
+                elapsed=0
                 body, elapsed, usage = future.result()
+                if isinstance(body,Exception):raise body
             except Exception as exc:
                 failures.append(exc)
-                row.update(state='unknown',error=type(exc).__name__)
+                reliability.failed(row,exc,elapsed)
             else:
                 row.update(state='saved',body=body,chars=len(body),elapsed_ms=elapsed)
                 if usage:

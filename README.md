@@ -1,10 +1,12 @@
-# Synedria Community Edition v1.0.0-beta.4
+# Synedria Community Edition v1.0.0-beta.4.1
 
-[![Community Edition v1.0.0-beta.4](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.4-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.4) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.4)
+**Reliability Update** · Open an interrupted Studio council to inspect the timeline, source IDs and saved responses. Confirm a targeted retry or skip a peer review. Named reviews can be reassigned to another existing seat. [Recovery guide](docs/OPERATIONS.md)
+
+[![Community Edition v1.0.0-beta.4.1](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.4.1-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.4.1) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.4.1)
 
 Bring your AI agents together. Remember why you decided.
 
-**[Download CE beta ZIP](https://weizhe0422.github.io/synedria/Synedria-CE-1.0.0-beta.4.zip)** · [Install](https://weizhe0422.github.io/synedria/) · [Release notes & checksums](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.4) · [Release history](https://github.com/weizhe0422/synedria/releases)
+**[Download CE beta ZIP](https://weizhe0422.github.io/synedria/Synedria-CE-1.0.0-beta.4.1.zip)** · [Install](https://weizhe0422.github.io/synedria/) · [Release notes & checksums](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.4.1) · [Release history](https://github.com/weizhe0422/synedria/releases)
 
 **New in Beta 4 · [Research Agent](docs/RESEARCH.md)** — Search public sources, choose snippets and audit exact quotations after independent proposals. Off by default. [Studio screenshot](https://weizhe0422.github.io/synedria/#research).
 
@@ -14,7 +16,7 @@ Bring your AI agents together. Remember why you decided.
 
 > New here? Start with the CE public beta above. GitHub’s Latest label on 4.0.0 refers to the legacy series.
 
-Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.4` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.4.1` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
 Open Observatory for per-turn evidence, usage estimates, team approvals and outcome counts. Choose a single answer or a council with a rule-based route suggestion.
 

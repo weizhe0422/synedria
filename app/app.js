@@ -62,7 +62,7 @@ async function action(op,id){
  if(op==='auto'){const rows=await api('choose',{topic:$('#topic').value,limit:5});order=rows.map(x=>x.name);all('.seat').forEach(a=>a.checked=order.includes(a.value));$('#mode').value='快議';showorder();$('#why').textContent=rows.map(x=>x.name+' · '+x.why).join(' / ');return}
  if(op==='preview'){if(!$('#topic').value.trim()||($('#mode').value==='單席'?order.length!==1:order.length<2))throw Error('請填議題並核對席位數');return command($('#mode').value+' @'+order.join(',')+' '+$('#topic').value.trim(),{parent:$('#topic').dataset.parent,language:$('#language').value,research_ids:all('.refpick:checked').map(x=>x.value),memory_budget:$('#budget').value})}
  if(op==='cmd'){await command(id);await render();return}
- if(op==='job'){let j=data.jobs.find(x=>x.id===id);if(['queued','calling'].includes(j.state))return watch(id);const audit=j.state==='done'?await api('audit',{id}):null;return popup(j.num+' · '+j.status,'<p>'+esc(j.environment?.mode==='demo'?'模擬結果 · 未呼叫模型':'')+'</p><pre>'+esc(j.topic)+'</pre><small>'+esc(id)+'</small><p>結構檢查，無外部事實查核</p>'+Object.entries(j.checks).map(([key,v])=>'<p>'+(v?'✓ ':'待查 ')+esc(key)+'</p>').join('')+(audit?.metrics?.length?'<table><tr><th>成員</th><th>耗時</th><th>字元</th><th>嘗試</th></tr>'+audit.metrics.map(m=>'<tr><td>'+esc(m.who)+'</td><td>'+(m.elapsed_ms/1000).toFixed(2)+' s</td><td>'+esc(m.chars)+'</td><td>'+esc(m.attempts)+'</td></tr>').join('')+'</table>':'')+(audit?.evidence||[]).map(x=>'<p>'+esc('M'+x.id+' · '+(x.matched?'原文吻合':'引文待查')+' · '+x.quote)+'</p>').join('')+(j.state==='done'?btn('read:'+id,'開啟發言')+btn('watch:'+id,'議會回放')+btn('decide:'+id,'記錄決策','primary')+btn('cmd:延續 '+id,'延續')+btn('cmd:轉辯論 '+id,'轉辯論'):''))}
+ if(op==='job'){let j=data.jobs.find(x=>x.id===id);if(j.state==='unknown')return inspectJob(id);if(['queued','calling'].includes(j.state))return watch(id);const audit=j.state==='done'?await api('audit',{id}):null;return popup(j.num+' · '+j.status,'<p>'+esc(j.environment?.mode==='demo'?'模擬結果 · 未呼叫模型':'')+'</p><pre>'+esc(j.topic)+'</pre><small>'+esc(id)+'</small><p>結構檢查，無外部事實查核</p>'+Object.entries(j.checks).map(([key,v])=>'<p>'+(v?'✓ ':'待查 ')+esc(key)+'</p>').join('')+(audit?.metrics?.length?'<table><tr><th>成員</th><th>耗時</th><th>字元</th><th>嘗試</th></tr>'+audit.metrics.map(m=>'<tr><td>'+esc(m.who)+'</td><td>'+(m.elapsed_ms/1000).toFixed(2)+' s</td><td>'+esc(m.chars)+'</td><td>'+esc(m.attempts)+'</td></tr>').join('')+'</table>':'')+(audit?.evidence||[]).map(x=>'<p>'+esc('M'+x.id+' · '+(x.matched?'原文吻合':'引文待查')+' · '+x.quote)+'</p>').join('')+(j.state==='done'?btn('opsRisk:'+id,'席位與時間軸')+btn('read:'+id,'開啟發言')+btn('watch:'+id,'議會回放')+btn('decide:'+id,'記錄決策','primary')+btn('cmd:延續 '+id,'延續')+btn('cmd:轉辯論 '+id,'轉辯論'):''))}
  if(op==='read'){let rows=await api('read',{id});const refs=await api('sources',{id});popup('會議 '+id,(refs.length?'<details class="research"><summary>研究來源 · '+refs.length+' 筆 · 僅摘錄</summary>'+researchCards(refs,false)+'</details>':'')+rows.map((r,i)=>'<details '+(i===rows.length-1?'open':'')+'><summary>'+esc(r.who)+' · '+esc(r.time)+' UTC</summary><div class="doc">'+markdown(r.text)+'</div>'+(r.who!=='User'&&r.published?btn('extract:'+i,'摘錄為候選'):'')+'</details>').join(''));source=rows;return}
  if(['edit','new','clone'].includes(op)){
  let a=data.agents[id]||{name:'',adapter:'Claude',model:'',role:'',personality:'',enabled:false,line:false,endpoint:''};editing=op==='edit'?a:null;
@@ -417,7 +417,7 @@ async function refreshFleet(){
 }
 setInterval(refreshFleet,2000);
 async function fleetAction(op,id){
- if(op==='opsRisk')return popup('核對中斷的議會','<p>部分請求可能已計費。先在監控中心確認每席紀錄。停止服務後，使用相同工作區和原啟動模式執行復原指令。僅在接受重複計費風險時確認重送。</p><pre>synedria recover '+esc(id)+' [原模式參數]</pre>');
+ if(op==='opsRisk')return inspectJob(id);
  if(op==='opsMemo'){
   data=await api('state');
   const i=data.memories.findIndex(m=>String(m.id)===id&&m.status==='candidate');
@@ -469,4 +469,33 @@ async function investigate(){
  const rows=await api('research',args);
  box.innerHTML=rows.length?'<p>'+rows.length+' 筆搜尋摘錄 · 15 分鐘內可選取。快議、圓桌、盲評在獨立提案後才提供摘錄。</p>'+researchCards(rows,true):'找不到可用摘錄，請調整關鍵字。'
  }catch(err){box.textContent=err.message}finally{button.disabled=false}
+}
+
+async function inspectJob(id){
+ const v=await api('inspect_job',{id}), seats=v.seats;
+ const starts=seats.filter(s=>s.started).map(s=>s.started);
+ const zero=Math.min(...starts), span=Math.max(1,...seats.filter(s=>s.started).map(s=>s.started-zero+(s.elapsed_ms||0)/1000));
+ const list=x=>x==null?'未記錄':esc(x.join('、')||'無');
+ const label=a=>a==='retry'?'重試原席':a==='skip'?'略過這次互評':'由 '+a.slice(8)+' 代評';
+ function diag(s){
+  const d=s.diagnostic;
+  return esc([s.error,d?.category,d&&'退出碼 '+(d.exit_code??'未知'),d&&'輸入／輸出字元 '+(d.input_chars??'?')+' / '+(d.output_chars??'?')].filter(Boolean).join(' · '));
+ }
+ popup('席位與時間軸',tag(v.state)+' '+esc(v.reason)+'<details><summary>原始議題</summary><pre>'+esc(v.topic)+'</pre></details><p>時間軸依最後一次呼叫的起始秒數及耗時繪製。展開各席可查看輸入來源編號與暫存回答。</p>'+
+ seats.map((s,i)=>'<details class="seatTrace" '+(i===v.index?'open':'')+'><summary>'+esc((i+1)+' · '+s.name+' '+s.task)+' '+tag(s.skipped?'已略過':s.delegate?'代評 '+s.delegate+' · '+s.state:s.state||'未開始',s.state==='unknown')+' '+(s.elapsed_ms==null?'':(s.elapsed_ms/1000).toFixed(2)+'s')+'</summary>'+
+ '<p>嘗試 '+esc(s.attempts||0)+' 次 · '+(s.started?esc(new Date(s.started*1000).toLocaleTimeString()):'—')+' '+diag(s)+'</p>'+
+ (s.previous||[]).map(p=>'<small>前次 '+esc(p.attempts)+' '+diag(p)+'</small><br>').join('')+
+ '<p>核准記憶 '+list(s.memory)+' · 研究摘錄 '+list(s.research)+' · 案件證據 '+list(s.evidence)+' · 討論訊息 '+esc(s.messages??'未知')+'</p>'+
+ (s.answer?'<pre>'+esc(s.answer)+'</pre>':'')+'</details>'+
+ (s.started?'<svg width="100%" height="7"><rect fill="#c397ff" rx="3" height="6" x="'+100*(s.started-zero)/span+'%" width="'+Math.max(.3,(s.elapsed_ms||0)/10/span)+'%"/></svg>':'')).join('')+
+ (v.choices.length?'<h3>處理第 '+(v.index+1)+' 步 · '+esc(seats[v.index].name)+'</h3>'+v.choices.map(a=>'<button type="button" class="resolveSeat">'+esc(label(a))+'</button>').join(''):v.state==='unknown'?'<p>目前無法單席復原。請核對原環境與工作區，停止服務後再評估指令列復原的重複計費風險。</p><pre>synedria recover '+esc(id)+'</pre>':''));
+ all('.resolveSeat').forEach((b,i)=>b.onclick=()=>{
+  const action=v.choices[i];
+  popup('確認復原 · '+label(action),'<p>'+esc(id)+' · 第 '+(v.index+1)+' 步 '+esc(seats[v.index].name)+'</p><p>原請求可能已計費。確認後沿用已保存回答，執行所選操作並繼續後續步驟，可能再次計費。略過或代評會標記降級，代評者將收到此輪討論與證據。</p><button id="acceptSeat" class="primary">接受費用風險並繼續</button>');
+  $('#acceptSeat').onclick=async ev=>{
+   ev.target.disabled=true;
+   try{await api('resolve_seat',{id,action,revision:v.revision,accept_cost:true});modal.close();await render();notify('已排入復原佇列')}
+   catch(err){notify(err.message)}
+  };
+ });
 }

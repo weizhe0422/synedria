@@ -1,4 +1,4 @@
-# Research Agent · CE v1.0.0-beta.4
+# Research Agent · CE v1.0.0-beta.4.1
 
 ## Investigate a public question
 

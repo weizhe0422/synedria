@@ -1,10 +1,18 @@
-# Synedria Community Edition v1.0.0-beta.4 · Operator guide
+# Synedria Community Edition v1.0.0-beta.4.1 · Operator guide
+
+## Recover a Studio council
+
+Stop the old Studio after active calls finish. Run `synedria snapshot`, install the update and restart with the same workspace, connectors and live/demo flags. Check the job in 工作台 or 議會營運. Inspect the original topic, per-attempt metadata, per-seat source IDs and any saved answers. Times use the last attempt and approximate starts to the second. Missing historical fields are unknown. Diagnostic labels are hints, not proof. No raw stderr is included in the inspector.
+
+For owner-created Studio roundtables without LINE, Room or incident mode, confirm one uncertain call at a time. Retry can incur duplicate charges. Skip applies only to peer reviews. Replacement is limited to another existing participant in named standard reviews. These two alternatives mark the result degraded. Subsequent unstarted steps, including synthesis, can incur charges. Other uncertain calls require separate confirmation. Input, policy, environment and roster checks still apply. Beta 4 calls keep their original input format. No automatic replay on upgrade.
+
+工作台開啟中斷任務 → 核對席位與時間軸 → 選擇復原方式 → 確認費用。舊版沒記錄的錯誤細節無法回補。研究來源總數與本席收到的摘錄數可能不同，獨立提案不提供研究摘錄。
 
 [Discord Council · Setup guide](DISCORD.md) · Optional owner-only threads with per-seat webhooks, pause, notes and Studio controls. No LINE required. Live Discord delivery pending verification.
 
-[Read-only Research Agent](RESEARCH.md) · Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.4) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
+[Read-only Research Agent](RESEARCH.md) · Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.4.1) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
 
-Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.4` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.4.1` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
 Use the installed command (~/.local/bin/synedria) or ./synedria from a checkout. Start with setup. For upgrades, drain pending work, cancel drafts, stop the old server and keep a verified snapshot before switching versions. Existing Schema 6 users need no schema change. Schema 5 users can opt in via synedria upgrade-cases while stopped.
 

@@ -1,0 +1,88 @@
+"""Owner-only Studio inspections and single-step, revision-bound recovery."""
+import hashlib
+import json
+import time
+import runtime
+from gateway040 import need, transaction
+
+class ModelError(ValueError):
+    def __init__(self, message, category, code, inputs, outputs):
+        super().__init__(message)
+        self.diagnostic=dict(category=category,exit_code=code,input_chars=inputs,output_chars=outputs)
+
+def failed(row, exc, elapsed):
+    row.update(state='unknown',error=type(exc).__name__,elapsed_ms=elapsed,
+               diagnostic=exc.diagnostic if isinstance(exc,ModelError) else dict(category='unclassified'))
+
+def prior(old):
+    if not old:return []
+    return old.get('previous',[])+[{k:old[k] for k in
+            ('attempts','started','elapsed_ms','diagnostic','error','delegate','state') if k in old}]
+
+def compatible(cfg):
+    expected=cfg.get('runtime')
+    now=runtime.service()
+    return expected==now or (now['version']=='1.0.0-beta.4.1' and
+        expected==dict(now,version='1.0.0-beta.4') and cfg.get('edition')==43)
+
+def inspect(c, project, owner, sid):
+    job=c.execute("""select state,result,topic from jobs where project=? and identity_id=?
+                   and mode='line46' and id=?""",(project,owner,sid)).fetchone()
+    need(job,'找不到本人的任務')
+    state,raw,topic=job
+    data=json.loads(raw)
+    run=c.execute('select spec from runs where first_seq=(select min(seq) from lab_v1 where sid=?)',(sid,)).fetchone()
+    cfg=json.loads(run[0]) if run else data.get('cfg',{})
+    trace=cfg.get('trace',{})
+    seats=[]
+    first=None
+    for i,s in enumerate(cfg.get('steps',[])):
+        t=trace.get(str(i),{})
+        if first is None and t.get('state') not in ('recorded','saved'):
+            first=i
+        row={k:t[k] for k in ('attempts','state','elapsed_ms','started','diagnostic','error','chars',
+                               'delegate','skipped','previous') if k in t}
+        ctx=t.get('context',{})
+        row.update(name=s['who'],task=s['label'],memory=ctx.get('memory'),research=ctx.get('research'),
+                   evidence=ctx.get('evidence'),messages=ctx.get('messages'))
+        if t.get('state')=='saved':row['answer']=t['body']
+        seats.append(row)
+    choices=[]
+    if (state=='unknown' and cfg.get('source')=='Studio' and compatible(cfg)
+            and cfg.get('mode')=='roundtable' and not cfg.get('incident')
+            and not runtime.room and not runtime.notify and first is not None
+            and trace.get(str(first),{}).get('state') in ('unknown','calling')):
+        choices=['retry']
+        seat=seats[first]
+        if seat['task']=='交叉評論':
+            choices.append('skip')
+            if cfg.get('style')=='standard':
+                choices.extend('replace:'+n for n in cfg['roster'] if n!=seat['name'])
+    revision=hashlib.sha256(json.dumps([state,raw,run],ensure_ascii=False).encode()).hexdigest()
+    return dict(id=sid,state=state,topic=topic,seats=seats,index=first,choices=choices,
+                revision=revision,reason=data.get('status',''),sources=cfg.get('research',[]))
+
+def enqueue(c,project,owner,x):
+    with transaction(c):
+        view=inspect(c,project,owner,x['id'])
+        action=x.get('action')
+        need(x.get('accept_cost') is True and x.get('revision')==view['revision']
+             and action in view['choices'],'請重新核對狀態及費用')
+        sid=x['id']
+        data=json.loads(c.execute('select result from jobs where id=?',(sid,)).fetchone()[0])
+        need(not data.get('live',{}).get('paused'),'請先核對暫停狀態')
+        need(c.execute("select count(*) from jobs where mode='line46' and state in ('queued','calling')").fetchone()[0]<3,'佇列已滿')
+        decision=dict(index=view['index'],action=action,at=time.time(),owner=owner)
+        data.setdefault('decisions',[]).append(decision)
+        data.update(resolution=decision,confirmed=time.time(),status='等待人工復原')
+        need(c.execute("update jobs set result=?,state='queued' where id=? and state='unknown'",
+                       (json.dumps(data),sid)).rowcount==1,'狀態已更新')
+    return dict(queued=True)
+
+def phase(info,cfg,i):
+    if cfg.get('mode')!='roundtable' or cfg['runtime']['version']=='1.0.0-beta.4':return
+    if i<len(cfg['roster']):
+        info['phase']='Independent proposal. Evaluate hypotheses now. Research snippets, if selected, are withheld until review or synthesis. Do not stop for missing snippets.'
+    elif i==len(cfg['steps'])-1:
+        info['phase']='Synthesis. Disclose skipped or delegated reviews and remaining uncertainties.'
+    else:info['phase']='Peer review. Check proposals against only the evidence actually provided.'

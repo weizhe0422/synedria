@@ -1,3 +1,9 @@
+# Synedria Community Edition v1.0.0-beta.4.1 · Reliability Update
+
+**Reliability Update** · Open an interrupted Studio council to inspect the timeline, source IDs and saved responses. Confirm a targeted retry or skip a peer review. Named reviews can be reassigned to another existing seat. [Recovery guide](docs/OPERATIONS.md)
+
+- Preserve Beta 4 input signatures under unchanged settings. New calls capture safe error categories and phase guidance. Skips and delegated reviews are explicitly degraded.
+
 # Synedria Community Edition v1.0.0-beta.4 · Research Agent
 
 - Owner-only, opt-in GET tools for Brave, Wikipedia and public GitHub repository search.
