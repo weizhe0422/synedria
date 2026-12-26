@@ -14,18 +14,18 @@ def build(ids):
             names=cfg.get('roster',[])
             text=h[-1][2]
             for n in sorted(names,key=len,reverse=True):text=re.sub(r'(?<![a-z])'+re.escape(n)+r'(?![a-z])','[成員]',text,flags=re.I)
-            packets.append(dict(id=sid,topic=h[0][2],text=text,participants=names,ms=sum(r.get('elapsed_ms',0) for r in cfg.get('trace',{}).values()),steps=len(h)-1))
+            packets.append(dict(id=sid,topic=h[0][2],text=text,participants=names,mode=cfg.get('mode'),memory_ids=cfg.get('shared_ids',[]),budget=cfg.get('memory_budget'),source_digests=[x['sha256'] for x in cfg.get('research',[])],ms=sum(r.get('elapsed_ms',0) for r in cfg.get('trace',{}).values()),steps=len(h)-1))
     need(len({p['topic'] for p in packets})==1,'請使用完全相同的原題')
     random.SystemRandom().shuffle(packets)
     out=k.ROOT/'artifacts'/('compare-'+str(time.time_ns()))
     out.mkdir(parents=True,mode=0o700)
     with (out/'score.csv').open('w',encoding='utf-8-sig',newline='') as file:
         writer=csv.writer(file)
-        writer.writerow(['代號','獨有且正確發現數','事實錯誤數','漏項','閱讀秒數','採用','證據'])
+        writer.writerow(['代號','獨有且正確發現數','事實錯誤數','漏項','過期引用數','引用總數','實際費用','閱讀秒數','採用','證據'])
         for i,p in enumerate(packets):
             code=chr(65+i)
             (out/(code+'.txt')).write_text(p['topic']+'\n\n'+p.pop('text'))
             p['code']=code
-            writer.writerow([code]+['']*6)
+            writer.writerow([code]+['']*9)
     (out/'key.json').write_text(e.dump(packets))
     return out

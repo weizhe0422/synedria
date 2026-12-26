@@ -10,10 +10,10 @@ cd "$sandbox/site"
 sh -n install.sh
 sh install.sh > "$sandbox/log"
 bin="$HOME/.local/bin/synedria"
-test "$("$bin" --version)" = "1.0.0-beta.4.1"
-grep -Fq 'Synedria Community Edition v1.0.0-beta.4.1' "$sandbox/log"
-grep -Fq 'CE v1.0.0-beta.4.1' "$OLDPWD/app/studio.html"
-grep -Fq 'Synedria-CE-1.0.0-beta.4.1.zip' index.html
+test "$("$bin" --version)" = "1.0.0-beta.5"
+grep -Fq 'Synedria Community Edition v1.0.0-beta.5' "$sandbox/log"
+grep -Fq 'CE v1.0.0-beta.5' "$OLDPWD/app/studio.html"
+grep -Fq 'Synedria-CE-1.0.0-beta.5.zip' index.html
 test -s screens-v4.json
 printf 'Nova\nReview\n2,1\n1\n18917\n1\ny\n' | "$bin" setup > "$sandbox/log"
 original=$("$bin" token)

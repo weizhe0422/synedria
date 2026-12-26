@@ -10,10 +10,10 @@ class Recovery(unittest.TestCase):
         for key in ('room','notify'):self.enterContext(patch.object(runtime,key,False))
     def api(self,op,**kw):
         return studio.api(self.db,self.u,True,dict(op=op,**kw))
-    def fail(self,legacy=False):
+    def fail(self,legacy=False,category='cli_exit'):
         def reply(step,*args):
             if step['label']=='交叉評論' and step['who']=='Grok':
-                raise reliability.ModelError('private stderr','cli_exit',1,109,0)
+                raise reliability.ModelError('private stderr',category,1,109,0)
             return 'answer '+step['who']
         self.ask.side_effect=reply
         env=runtime.service()

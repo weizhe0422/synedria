@@ -128,7 +128,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,research_ids=None,parent=None,inci
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria Community Edition v1.0.0-beta.4.1 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria Community Edition v1.0.0-beta.5 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
             rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]
@@ -152,6 +152,10 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,research_ids=None,parent=None,inci
                 cfg['research']=__import__('research').select(P,who,research_ids)
                 __import__('observatory').guard(P,cfg,dump(cfg['research']),True)
             cfg['parallel']=fleet.capacity() if cfg['mode']=='roundtable' and runtime.mode!='legacy' else 1
+            if source=='Studio' and runtime.mode=='live':
+                signals=__import__('insights').health(c,P,who)
+                held=[n for n in cfg['roster'] if signals.get(n,{}).get('wait')]
+                if held:return message('近期額度、限速或登入異常，請暫時取消勾選 '+'、'.join(held)+'。15 分鐘保護期不代表供應商恢復時間。')
             need(len(topic)<=16800,'含前場內容超出上限')
             sid=secrets.token_hex(8)
             n=len(cfg['steps'])
@@ -166,6 +170,8 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,research_ids=None,parent=None,inci
             sharing='上述服務將收到議題、相關記憶、功能、席位資訊與討論內容。' if runtime.mode!='demo' else '此場無外部模型呼叫。'
             title=dict(solo='單席',debate='辯論',team='分工').get(cfg['mode'],council.describe(cfg))
             text=f"{status}\n輸出：{cfg['output_language']} · 記憶 {len(memo)} 筆 / {sum(len(m['content']) for m in memo)} 字\n{title} · {n} 次 · {cfg['host']} 主持\n"+roster.details(cfg)+'\n議題：'+topic+'\n共享專案記憶：'+facts+f'\n{sharing}盲評隱藏名單，原文仍記名存入 {destination}。{notice}\n3 分鐘內回覆「確認 '+code+'」或「取消」'
+            safety=__import__('insights').safety(c)
+            if not safety['ok'] or safety['notice']:text+='\n記憶自動注入暫停，請核對完整性與還原時間。'
             if cfg.get('research'):text+='\n獨立提案後提供以下公開摘錄給互評及總結席位，並保存於本機。\n'+'\n'.join('['+r['id']+'] '+r['title']+' '+r['url']+' '+r['excerpt'] for r in cfg['research'])
             if cfg['parallel']>1:text+=f"\n獨立席位每批最多 {cfg['parallel']} 席，暫停與補充自下一批生效。"
             if cfg.get('incident'):text+='\n案件盲評 · 首輪僅提供選取的證據，互評起才提供所列核准記憶。'
@@ -313,6 +319,11 @@ def perform(c,uid,sid,retry=False):
             if step.get('neutral'):
                 info=dict(topic=topic,memory=[],discussion=[('User',topic)],mode='roundtable',output_language=cfg['output_language'])
             reliability.phase(info,cfg,i)
+            if cfg.get('runtime',{}).get('version')=='1.0.0-beta.5' and cfg.get('mode')=='roundtable':
+                if step['label']=='交叉評論':
+                    info['phase']+=' State your prior position, any change and its reason. Never count skipped reviews.'
+                elif i==n-1:
+                    info['phase']+=' Start with Conclusion, Disagreement, Next step on separate lines in the requested language. Separate evidence, dissent, risks and the proposed decision.'
             if cfg.get('research'):__import__('research').inject(info,cfg,i)
             if step['label']=='執行子任務':info['assignment']=k.assignment(h[1][2],step['who'])
             def invoke():

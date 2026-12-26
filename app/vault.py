@@ -49,7 +49,7 @@ def scheduled(stop):
 def restore(src):
     src=Path(src).expanduser().resolve()
     meta=inspect(src)
-    print('核對備份',meta)
+    print('核對備份',meta,'此快照可能落後現行決策。還原後請至 Studio 核對時間，確認前會議自動記憶注入暫停。')
     need(input('空白目標還原，輸入 RESTORE > ')=='RESTORE','取消')
     k.DB.mkdir(parents=True,exist_ok=True)
     roster.DIR.parent.mkdir(parents=True,exist_ok=True)
@@ -61,6 +61,8 @@ def restore(src):
         for n,v in roster.read(src/'agents').items():(stage/'agents'/(n+'.json')).write_text(e.dump(v))
         need(inspect(stage)==meta,'來源已變動')
         with contextlib.closing(sqlite3.connect(stage/'kairos.db')) as c:ready(c)
+        import manager
+        manager.save(k.DB/'restore-notice.json',e.dump(dict(created=meta['created'],digest=meta['digest'])).encode())
         os.link(stage/'kairos.db',k.FILE)
         try:os.rename(stage/'agents',roster.DIR)
         except Exception:

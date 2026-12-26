@@ -28,7 +28,8 @@ def state(c,uid,live):
         version=k.revision(c,(e.P,'project',key)),expected=rev) for i,key,b,o,s,u,r,base,by,at,rev in
         c.execute("select id,fact_key,content,origin,status,valid_until,source_ref,supersedes,reviewed_by,reviewed_at,expected_revision from memories where project=? and scope='project' order by id desc",(e.P,))]
     snaps=[dict(name=d.name,ts=int(d.stat().st_mtime)) for d in vault.latest()[:8]]
-    return dict(discord_enabled=getattr(runtime,'discord_enabled',False),reviews=__import__("followup").queue(c,e.P,who),schema=c.execute('pragma user_version').fetchone()[0],preferences=runtime.prefs,templates=__import__('extension').templates(),environment=runtime.service(),agents=agents,jobs=jobs,meetings=meetings,memories=memories,backups=snaps,live=live,project=e.P)
+    import insights
+    return dict(safety=insights.safety(c),health=insights.health(c,e.P,who),discord_enabled=getattr(runtime,'discord_enabled',False),reviews=__import__("followup").queue(c,e.P,who),schema=c.execute('pragma user_version').fetchone()[0],preferences=runtime.prefs,templates=__import__('extension').templates(),environment=runtime.service(),agents=agents,jobs=jobs,meetings=meetings,memories=memories,backups=snaps,live=live,project=e.P)
 def api(c,uid,live,x):
     import session
     owner=g.owner(c,runtime.identity(uid),uid)
@@ -38,6 +39,16 @@ def api(c,uid,live,x):
             row=db.execute("select author,topic from requests where project=? and id=? and status='pending'",(e.P,x['id'])).fetchone()
             need(row,'提案已變動')
             return dict(author=row[0],topic=row[1])
+    import insights
+    if op=='report5':return insights.packet(c,e.P,owner,x['id'])
+    if op=='record5':return insights.record(c,e.P,owner,x)
+    if op=='accept_restore':
+        with line.lock('.chair.lock',wait=.3):
+            marker=insights.restore_notice()
+            need(marker and marker==x.get('notice') and x.get('confirmed') is True,'還原點已改變')
+            insights.integrity(c)
+            (k.DB/'restore-notice.json').unlink()
+            return True
     if op=='research_tools':return research.catalog()
     if op=='research':return research.run(e.P,owner,x['tool'],x['query'],x.get('consent'))
     if op=='sources':

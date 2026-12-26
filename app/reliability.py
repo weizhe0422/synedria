@@ -22,8 +22,8 @@ def prior(old):
 def compatible(cfg):
     expected=cfg.get('runtime')
     now=runtime.service()
-    return expected==now or (now['version']=='1.0.0-beta.4.1' and
-        expected==dict(now,version='1.0.0-beta.4') and cfg.get('edition')==43)
+    return expected==now or (now['version']=='1.0.0-beta.5' and
+        expected in [dict(now,version=v) for v in ('1.0.0-beta.4','1.0.0-beta.4.1')] and cfg.get('edition')==43)
 
 def inspect(c, project, owner, sid):
     job=c.execute("""select state,result,topic from jobs where project=? and identity_id=?
@@ -80,7 +80,7 @@ def enqueue(c,project,owner,x):
     return dict(queued=True)
 
 def phase(info,cfg,i):
-    if cfg.get('mode')!='roundtable' or cfg['runtime']['version']=='1.0.0-beta.4':return
+    if cfg.get('mode')!='roundtable' or cfg.get('runtime',{}).get('version')=='1.0.0-beta.4':return
     if i<len(cfg['roster']):
         info['phase']='Independent proposal. Evaluate hypotheses now. Research snippets, if selected, are withheld until review or synthesis. Do not stop for missing snippets.'
     elif i==len(cfg['steps'])-1:

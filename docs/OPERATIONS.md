@@ -1,4 +1,16 @@
-# Synedria Community Edition v1.0.0-beta.4.1 · Operator guide
+# Synedria Community Edition v1.0.0-beta.5 · Operator guide
+
+## Beta 5 · Decision review
+
+Open a completed job in 工作台 → 決策報告. The summary shows the opening three nonblank lines of the final answer (up to 720 characters). Expand the full text to review limitations. Compare independent proposals with named or revealed reviews. A skipped review is a gap. Use 標記立場變化 to record an observation yourself. The system does not infer a vote.
+
+Use 新增主張與判讀 to link a claim with one exact quote and choose 支持, 矛盾, 不足 or 待查. Record the reason. Use 記錄決策 to propose an entry. Approval remains separate. 決策簿 → 報告與回訪 attaches results to the current approved version. Earlier outcomes retain their memory ID after replacement or revocation. To correct an annotation, append a note referencing its number. The Studio API permits up to 200 annotations per meeting. Annotations remain local and are excluded from automatic memory selection. They are included in database backups. This is an application-level history, not tamper-proof storage.
+
+**Restore check.** The vault restore command records snapshot time and digest in the destination database directory. Compare decisions with an independent current record before accepting the prompt on the dashboard or backup page. Meeting memory selection stays off while pending or when its index or revision checks fail. Direct file copies, manual searches, pasted text and separate tools are outside this guard. Restoring an old snapshot cannot identify later changes by itself.
+
+**Health.** 成員管理 uses live traces from the latest 30 jobs for this owner and project. New Studio previews hold a seat for 15 minutes after its most recent quota, authentication or rate-limit signal. This local advisory cannot verify actual balance, provider recovery time or health of another seat sharing the account. Existing jobs, intentional recovery and other entry points remain independent.
+
+**Evaluation.** Compare one solo answer without memory, a council without memory and the same council with memory. Fix topic, budget, model versions and tools. Blind-grade in benchmark.html with a separate reviewer. Count checked references and stale references. A zero denominator exports null. Track cost and time separately. The local compare command exports blank grade fields and anonymized final answers for completed meetings. Do not upload private text to public tools.
 
 ## Recover a Studio council
 
@@ -10,9 +22,9 @@ For owner-created Studio roundtables without LINE, Room or incident mode, confir
 
 [Discord Council · Setup guide](DISCORD.md) · Optional owner-only threads with per-seat webhooks, pause, notes and Studio controls. No LINE required. Live Discord delivery pending verification.
 
-[Read-only Research Agent](RESEARCH.md) · Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.4.1) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
+[Read-only Research Agent](RESEARCH.md) · Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.5) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
 
-Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.4.1` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.5` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
 Use the installed command (~/.local/bin/synedria) or ./synedria from a checkout. Start with setup. For upgrades, drain pending work, cancel drafts, stop the old server and keep a verified snapshot before switching versions. Existing Schema 6 users need no schema change. Schema 5 users can opt in via synedria upgrade-cases while stopped.
 

@@ -1,3 +1,13 @@
+# Synedria Community Edition v1.0.0-beta.5
+
+**Beta 5 · Evidence & Decision Review** · [Inspect public GitHub files](docs/RESEARCH.md), compare proposals with peer reviews, save human evidence judgments and attach outcomes to approved versions. [Studio screenshot](https://weizhe0422.github.io/synedria/#evidence) · [Three-arm benchmark](https://weizhe0422.github.io/synedria/benchmark.html)
+
+- Studio adds a decision report, side-by-side views, decision diffs and append-only annotations within the existing job record. No schema change.
+- New Studio meetings pause seats with recent quota, rate or authentication signals. The 15-minute local window does not query account balances.
+- Vault restore adds a snapshot review prompt and pauses automatic meeting memory selection until acknowledged.
+- Beta 4 and 4.1 recovery keeps existing input formats when workspace settings match. Back up first. No automatic replay.
+- REL-001 uses synthetic failures. The public benchmark does not assert live model superiority.
+
 # Synedria Community Edition v1.0.0-beta.4.1 · Reliability Update
 
 **Reliability Update** · Open an interrupted Studio council to inspect the timeline, source IDs and saved responses. Confirm a targeted retry or skip a peer review. Named reviews can be reassigned to another existing seat. [Recovery guide](docs/OPERATIONS.md)

@@ -1,6 +1,6 @@
 """Only project-approved, relevant facts may cross participating providers."""
 import re, json, hashlib
-PROFILE='''Synedria Community Edition v1.0.0-beta.4.1。提供獨立席位平行議會、Agent 大盤、人工介入中心、監控中心、分權送審、單席回答、案件複審提醒、唯讀 MCP、選用 Muse 與 macOS 登入常駐設定。已實作即時逐席檢視、會議暫停、決策簿、動態組隊、角色、文字 API、快議、圓桌、盲評、辯論、分工、離線結構檢查、SQLite Schema 5 與選用的 Schema 6 案件簿、身分與任務佇列、Studio、備份與空白目標還原。核准交易內撤銷舊版、更新候選及記錄事件，active_fact 限制每組 project/scope/fact_key 最多一筆 approved，revision 阻擋舊版本。程式有此設計不等於正式資料庫已驗證。Studio 可選用唯讀公開搜尋，僅依傳入的摘錄引用。未提供自主工具執行、外部事實查核、向量資料庫或雙機同步。只列出實際傳入的記憶，不把系統說明當作核准記憶。'''
+PROFILE='''Synedria Community Edition v1.0.0-beta.5。提供獨立席位平行議會、Agent 大盤、人工介入中心、監控中心、分權送審、單席回答、案件複審提醒、唯讀 MCP、選用 Muse 與 macOS 登入常駐設定。已實作即時逐席檢視、會議暫停、決策簿、動態組隊、角色、文字 API、快議、圓桌、盲評、辯論、分工、離線結構檢查、SQLite Schema 5 與選用的 Schema 6 案件簿、身分與任務佇列、Studio、備份與空白目標還原。核准交易內撤銷舊版、更新候選及記錄事件，active_fact 限制每組 project/scope/fact_key 最多一筆 approved，revision 阻擋舊版本。程式有此設計不等於正式資料庫已驗證。Studio 可人工判讀主張與引文、回填核准決策結果、並列提案與互評。支援公開 GitHub 文件及程式碼分段選取，Studio 可選用唯讀公開搜尋，僅依傳入的摘錄引用。未提供自主工具執行、外部事實查核、向量資料庫或雙機同步。只列出實際傳入的記憶，不把系統說明當作核准記憶。'''
 def digest(obj):
     return hashlib.sha256(json.dumps(obj,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 BUDGETS={'standard':(5,1200),'expanded':(12,7200),'none':(0,0)}
@@ -16,7 +16,11 @@ def select(db,project,topic,budget='standard'):
     if budget not in BUDGETS:
         raise ValueError('Invalid memory budget')
     count,characters=BUDGETS[budget]
+    import insights
     if not count:
+        return []
+    state=insights.safety(db) if db.execute('pragma user_version').fetchone()[0]>=4 else dict(ok=True,notice=None)
+    if state['notice'] or not state['ok']:
         return []
     q=topic.casefold()
     q=re.sub(r'[^。！？?\n]*?(?:收到|載入|注入|提供|取得|引用|列出|有哪些|有哪幾)[^。！？?\n]{0,15}記憶[？?。！]*(?=\s|$)',lambda m: m[0] if re.search('交易|原子|撤銷|備份|記憶管理|m[0-9]+',m[0]) else ' ',q)
@@ -56,7 +60,7 @@ def enrich(info,cfg):
     info['team']=team
     info['output_language']=cfg.get('output_language',language(info.get('topic','')))
     info['system']={
-        'version':cfg.get('runtime',{}).get('version','1.0.0-beta.4.1'),'channel':cfg.get('source','LINE' if cfg.get('line46') else 'CLI'),
+        'version':cfg.get('runtime',{}).get('version','1.0.0-beta.5'),'channel':cfg.get('source','LINE' if cfg.get('line46') else 'CLI'),
         'checked_before_run':(['離線模擬'] if cfg.get('runtime',{}).get('mode')=='demo' else (['Room 可讀'] if cfg.get('runtime',{}).get('openab',True) else [])+['成員設定檢查']),
         'not_verified':['各家後續呼叫可用性','模型專業優劣','外部資料正確性'],
         'planned_calls':len(cfg['steps']),'history':'本次參與者以 team 為準，未列入的成員不可假設已在場。'

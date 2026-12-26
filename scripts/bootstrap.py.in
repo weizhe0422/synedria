@@ -11,7 +11,7 @@ import tempfile
 import zipfile
 
 DIGEST = '@DIGEST@'
-BUILD = 'ce-1.0.0-beta.4.1-' + DIGEST[:12]
+BUILD = 'ce-1.0.0-beta.5-' + DIGEST[:12]
 PAYLOAD = b"""@PAYLOAD@"""
 
 
@@ -59,7 +59,7 @@ def main():
         wrapper.write_text('#!/bin/sh\n'+marker+'\nexport PYTHON='+shlex.quote(sys.executable)+'\nexec '+shlex.quote(str(target/'synedria'))+' "$@"\n')
         wrapper.chmod(0o700)
         wrapper.replace(command)
-    print('Synedria Community Edition v1.0.0-beta.4.1 installed  · ',command,flush=True)
+    print('Synedria Community Edition v1.0.0-beta.5 installed  · ',command,flush=True)
     root = Path(os.environ.get('SYNEDRIA_HOME') or home/'.synedria').expanduser()
     short = 'synedria' if shutil.which('synedria')==str(command) else '"$HOME/.local/bin/synedria"'
     if short!='synedria':

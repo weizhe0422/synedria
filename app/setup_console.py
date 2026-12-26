@@ -109,7 +109,7 @@ def install(root, p):
 
 
 def wizard(root):
-    print(accent('\n  Synedria Community Edition v1.0.0-beta.4.1  /  NYX') + '\n  私人議會 · 首次設定\n')
+    print(accent('\n  Synedria Community Edition v1.0.0-beta.5  /  NYX') + '\n  私人議會 · 首次設定\n')
     print('  資料目錄  ',root)
     if root.exists() or root.is_symlink():
         raise ValueError('目錄已存在，未覆寫。已有工作區請用 ./synedria start，另建請指定 SYNEDRIA_HOME。')
