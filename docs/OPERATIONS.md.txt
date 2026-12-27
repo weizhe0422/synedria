@@ -1,4 +1,12 @@
-# Synedria Community Edition v1.0.0-beta.5 · Operator guide
+# Synedria Community Edition v1.0.0-beta.6 · Operator guide
+
+## Studio · Reflection Agent, Strategy Memory and Council Replay
+
+1. Open a completed meeting → 反思與重演. The local rule agent flags retries, skipped/delegated reviews, citation checks and missing outcomes. Step numbers link observations to the original report. Optional single-seat reflection sends a process summary through the standard model preview. It excludes question text, answers and project memories. A model response cannot approve a strategy.
+2. Choose 送審策略. Review in 決策簿 → 策略記憶. The owner approves or rejects a fixed checklist and may revoke approval. History lives in the original job, scoped by project and identity. No schema migration. Keep a fresh snapshot and private configuration. Restoring an earlier snapshot may lose later revocations. Reconcile them before accepting a restore.
+3. Select one approved method for a fresh Studio roundtable or replay. Default is none. The selected method applies after independent proposals, including synthesis. Approval is checked again on confirmation and between batches. Revocation cannot recall data sent to a running provider.
+4. For a controlled rerun, open an original Studio quick, standard or blind council in the same demo/live mode, without skills, cases or follow-ups. Preview the original question, seat order, language and frozen research excerpts. Research must remain enabled for these excerpts. No new search, old answers, meeting notes, project memories or later outcomes are imported. Check the original prompt for embedded answers yourself. Live confirmation can incur provider charges.
+5. Open the new meeting → 反思與重演 for side-by-side final answers, version, memory count, parallelism, review gaps, citation flags and summed step times. Model settings, prompts, live interventions and provider versions may differ. For a closer comparison run twice from the same original, once without a strategy and once with one. No automatic winner, cost estimate or quality guarantee.
 
 ## Beta 5 · Decision review
 
@@ -22,9 +30,9 @@ For owner-created Studio roundtables without LINE, Room or incident mode, confir
 
 [Discord Council · Setup guide](DISCORD.md) · Optional owner-only threads with per-seat webhooks, pause, notes and Studio controls. No LINE required. Live Discord delivery pending verification.
 
-[Read-only Research Agent](RESEARCH.md) · Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.5) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
+[Read-only Research Agent](RESEARCH.md) · Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.6) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
 
-Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.5` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.6` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
 Use the installed command (~/.local/bin/synedria) or ./synedria from a checkout. Start with setup. For upgrades, drain pending work, cancel drafts, stop the old server and keep a verified snapshot before switching versions. Existing Schema 6 users need no schema change. Schema 5 users can opt in via synedria upgrade-cases while stopped.
 

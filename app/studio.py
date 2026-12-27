@@ -1,3 +1,4 @@
+import strategy
 import research
 """Private Studio, bound only to loopback. No HTTP administration on the webhook port."""
 import observatory as obs
@@ -29,7 +30,7 @@ def state(c,uid,live):
         c.execute("select id,fact_key,content,origin,status,valid_until,source_ref,supersedes,reviewed_by,reviewed_at,expected_revision from memories where project=? and scope='project' order by id desc",(e.P,))]
     snaps=[dict(name=d.name,ts=int(d.stat().st_mtime)) for d in vault.latest()[:8]]
     import insights
-    return dict(safety=insights.safety(c),health=insights.health(c,e.P,who),discord_enabled=getattr(runtime,'discord_enabled',False),reviews=__import__("followup").queue(c,e.P,who),schema=c.execute('pragma user_version').fetchone()[0],preferences=runtime.prefs,templates=__import__('extension').templates(),environment=runtime.service(),agents=agents,jobs=jobs,meetings=meetings,memories=memories,backups=snaps,live=live,project=e.P)
+    return dict(strategies=strategy.library(c,e.P,who),safety=insights.safety(c),health=insights.health(c,e.P,who),discord_enabled=getattr(runtime,'discord_enabled',False),reviews=__import__("followup").queue(c,e.P,who),schema=c.execute('pragma user_version').fetchone()[0],preferences=runtime.prefs,templates=__import__('extension').templates(),environment=runtime.service(),agents=agents,jobs=jobs,meetings=meetings,memories=memories,backups=snaps,live=live,project=e.P)
 def api(c,uid,live,x):
     import session
     owner=g.owner(c,runtime.identity(uid),uid)
@@ -40,6 +41,8 @@ def api(c,uid,live,x):
             need(row,'提案已變動')
             return dict(author=row[0],topic=row[1])
     import insights
+    if op=='reflect6':return strategy.view(c,e.P,owner,x['id'])
+    if op=='strategy6':return strategy.record(c,e.P,owner,x)
     if op=='report5':return insights.packet(c,e.P,owner,x['id'])
     if op=='record5':return insights.record(c,e.P,owner,x)
     if op=='accept_restore':
@@ -70,7 +73,7 @@ def api(c,uid,live,x):
     if op=='search':return __import__('extension').search(c,e.P,x['query'])
     if op=='choose':return teams.suggest(x['topic'],int(x['limit']))
     if op=='command':return e.handle(c,uid,'studio:'+secrets.token_hex(16),x['text'],live,'Studio',
-        research_ids=x.get('research_ids'),parent=x.get('parent'),incident=x.get('incident'),language=x.get('language','auto'),budget=x.get('memory_budget','standard'))
+        replay=x.get('replay'),reflect=x.get('reflect'),strategy_id=x.get('strategy_id'),research_ids=x.get('research_ids'),parent=x.get('parent'),incident=x.get('incident'),language=x.get('language','auto'),budget=x.get('memory_budget','standard'))
     if op=='backup':return str(vault.snapshot())
     with line.lock('.chair.lock',wait=.3):
         if op=='decision':return session.decision(c,e.P,owner,x)

@@ -1,3 +1,10 @@
+# Synedria Community Edition v1.0.0-beta.6
+
+- Reflection Agent flags workflow gaps locally. An optional seat reviews process metrics after confirmation.
+- Strategy Memory keeps candidate, approval, rejection and revocation events separate from approved facts. Strategies are opt-in and applied after independent proposals.
+- Council Replay creates a new meeting from the original question and frozen excerpts. Compare summaries and trace counts. Current model settings apply.
+- Existing database schemas and historical releases are preserved.
+
 # Synedria Community Edition v1.0.0-beta.5
 
 **Beta 5 · Evidence & Decision Review** · [Inspect public GitHub files](docs/RESEARCH.md), compare proposals with peer reviews, save human evidence judgments and attach outcomes to approved versions. [Studio screenshot](https://weizhe0422.github.io/synedria/#evidence) · [Three-arm benchmark](https://weizhe0422.github.io/synedria/benchmark.html)

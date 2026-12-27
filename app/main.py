@@ -72,8 +72,8 @@ def local(uid,discord_service=None):
 
 def main():
     os.umask(0o077)
-    ap=argparse.ArgumentParser(prog='synedria',description='Synedria Community Edition v1.0.0-beta.5 • Private AI council')
-    ap.add_argument('--version',action='version',version='1.0.0-beta.5')
+    ap=argparse.ArgumentParser(prog='synedria',description='Synedria Community Edition v1.0.0-beta.6 • Private AI council')
+    ap.add_argument('--version',action='version',version='1.0.0-beta.6')
     sub=ap.add_subparsers(dest='cmd',required=True)
     for cmd in ('init','restore','demo','serve','recover'):
         a=sub.add_parser(cmd)

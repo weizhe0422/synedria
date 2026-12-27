@@ -1,3 +1,4 @@
+import strategy
 import fleet,reliability
 import teams,runtime,extension,session
 """Single owner LINE meetings on the existing Schema 5 database."""
@@ -92,13 +93,22 @@ def plan(c,cmd,context='',*,packet=False,source='LINE',language='auto',budget='s
     cfg['line46']=True
     need(len(cfg['steps'])<=12,'本版每場上限 12 次，請減少席位')
     return topic,cfg,memo
-def handle(c,uid,eid,cmd,live,source='LINE',*,research_ids=None,parent=None,incident=None,language='auto',budget='standard'):
+def handle(c,uid,eid,cmd,live,source='LINE',*,replay=None,reflect=None,strategy_id=None,research_ids=None,parent=None,incident=None,language='auto',budget='standard'):
     cmd=cmd.strip().replace('\r\n','\n')
     with transaction(c):
         who=g.owner(c,runtime.identity(uid),uid)
         if c.execute("select 1 from inbox where channel='line' and eid=?",(eid,)).fetchone():return
         def log(sid):
             c.execute("insert into inbox(channel,eid,identity_id,fingerprint,job) values('line',?,?,?,?)",(eid,who,knowledge.digest(cmd),sid))
+        old=None
+        if replay or reflect or strategy_id:
+            need(source=='Studio' and not parent and not incident,'策略限 Studio 新議會')
+            if replay:
+                need(not research_ids and not (reflect and strategy_id),'不接受額外資料')
+                cmd,old=strategy.prepare(c,P,who,replay,reflect)
+                language,budget=old['output_language'],'none'
+            else:
+                need(not reflect and cmd.startswith(('快議 ','圓桌 ','盲評 ')), '策略限圓桌、盲評或快議')
         context=root=None
         match=re.fullmatch(r'(報告|全文|驗收|延續|轉辯論) [Kk](\d{1,12})(.*)',cmd)
         if match:
@@ -128,7 +138,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,research_ids=None,parent=None,inci
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria Community Edition v1.0.0-beta.5 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria Community Edition v1.0.0-beta.6 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
             rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]
@@ -140,6 +150,17 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,research_ids=None,parent=None,inci
             return message('\n'.join(lines) or '尚未開始',*[(f'K{num:03} 報告',f'報告 {sid}') for sid,state,_,num,_ in rows if state=='done'])
         if re.match(r'^(單席|快議|圓桌|盲評|辯論|分工|自動)\s+\S',cmd):
             topic,cfg,memo=plan(c,cmd,context or "",source=source,language=language,budget=budget,original=root,packet=isinstance(incident,dict) and "refs" in incident)
+            if old:
+                need(not cfg.get('skills'),'請先停用技能')
+                if reflect:
+                    cfg['reflection_of']=replay
+                else:
+                    cfg['replay_of']=replay
+                    if old.get('research'):
+                        need(__import__('research').enabled(),'須啟用研究功能才可重用摘錄')
+                        cfg['research']=old['research']
+                        __import__('observatory').guard(P,cfg,dump(cfg['research']),True)
+            if strategy_id:cfg['strategy']=strategy.snapshot(c,P,who,strategy_id)
             if incident is not None:
                 need(source=='Studio' and not context,'須由案件頁啟動')
                 __import__('incidents').prepare(c,P,who,incident,cfg,topic)
@@ -170,6 +191,9 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,research_ids=None,parent=None,inci
             sharing='上述服務將收到議題、相關記憶、功能、席位資訊與討論內容。' if runtime.mode!='demo' else '此場無外部模型呼叫。'
             title=dict(solo='單席',debate='辯論',team='分工').get(cfg['mode'],council.describe(cfg))
             text=f"{status}\n輸出：{cfg['output_language']} · 記憶 {len(memo)} 筆 / {sum(len(m['content']) for m in memo)} 字\n{title} · {n} 次 · {cfg['host']} 主持\n"+roster.details(cfg)+'\n議題：'+topic+'\n共享專案記憶：'+facts+f'\n{sharing}盲評隱藏名單，原文仍記名存入 {destination}。{notice}\n3 分鐘內回覆「確認 '+code+'」或「取消」'
+            if old:
+                text+='\n'+('流程反思 · 僅使用統計' if reflect else '重演 · 原題、原席位及原研究摘錄，排除原回答和記憶')+' · '+replay+'，使用目前的模型設定。'
+            if strategy_id:text+='\n核准策略（首輪後使用）：'+cfg['strategy']['text']
             safety=__import__('insights').safety(c)
             if not safety['ok'] or safety['notice']:text+='\n記憶自動注入暫停，請核對完整性與還原時間。'
             if cfg.get('research'):text+='\n獨立提案後提供以下公開摘錄給互評及總結席位，並保存於本機。\n'+'\n'.join('['+r['id']+'] '+r['title']+' '+r['url']+' '+r['excerpt'] for r in cfg['research'])
@@ -205,6 +229,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,research_ids=None,parent=None,inci
             if meta['live']!=live or time.time()>meta['expiry']:return message('已過期或模式改變，請重送議題。')
             if not live:return message('預演成功，未建立會議、未呼叫模型。')
             cfg=meta['cfg']
+            strategy.validate(c,P,who,cfg)
             __import__('observatory').guard(P,cfg,topic)
             if cfg.get('runtime',runtime.service() if runtime.mode=='legacy' else None)!=runtime.service():return message('模式已變，請重建草稿')
             try:roster.check_live(cfg,line=True)
@@ -259,6 +284,7 @@ def perform(c,uid,sid,retry=False):
     n=len(cfg['steps'])
     memo=knowledge.select(c,P,topic,cfg.get('memory_budget','standard'))
     def validate():
+        strategy.validate(c,P,who,cfg)
         __import__('observatory').guard(P,cfg,topic)
         roster.check_live(cfg,line=True)
         need(g.owner(c,runtime.identity(uid),uid)==who,'身分已變更')
@@ -319,7 +345,9 @@ def perform(c,uid,sid,retry=False):
             if step.get('neutral'):
                 info=dict(topic=topic,memory=[],discussion=[('User',topic)],mode='roundtable',output_language=cfg['output_language'])
             reliability.phase(info,cfg,i)
-            if cfg.get('runtime',{}).get('version')=='1.0.0-beta.5' and cfg.get('mode')=='roundtable':
+            if cfg.get('strategy') and i>=len(cfg['roster']):
+                info['phase']+=' Apply this review method in the requested output language: '+cfg['strategy']['text']
+            if cfg.get('runtime',{}).get('version') in ('1.0.0-beta.5','1.0.0-beta.6') and cfg.get('mode')=='roundtable':
                 if step['label']=='交叉評論':
                     info['phase']+=' State your prior position, any change and its reason. Never count skipped reviews.'
                 elif i==n-1:

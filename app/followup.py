@@ -87,7 +87,7 @@ def serve(project,details):
             if method=='initialize':
                 version = params.get('protocolVersion')
                 result = dict(protocolVersion=version if version in versions else versions[0],
-                              capabilities={'tools':{}},serverInfo=dict(name='synedria',version='1.0.0-beta.5'))
+                              capabilities={'tools':{}},serverInfo=dict(name='synedria',version='1.0.0-beta.6'))
                 started,ready = True,False
             elif method=='ping':
                 result = {}
