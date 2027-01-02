@@ -144,6 +144,7 @@ def stream(response):
             break
         event = json.loads(chunk)
         need('error' not in event,'串流服務錯誤')
+        __import__('observatory').provider_counts(event)
         if not event.get('choices'):
             continue
         choice = event['choices'][0]

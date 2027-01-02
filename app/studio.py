@@ -119,7 +119,7 @@ def server(uid,live,port=8791):
             self.end_headers()
             self.wfile.write(b)
         def do_GET(self):
-            f={'/owl-icon.svg':('owl-icon.svg','image/svg+xml'),'/synedria.svg':('synedria.svg','image/svg+xml'),'/':('studio.html','text/html'),'/app.js':('app.js','text/javascript'),'/style.css':('style.css','text/css')}.get(self.path)
+            f={'/locale.js':('locale.js','text/javascript'),'/owl-icon.svg':('owl-icon.svg','image/svg+xml'),'/synedria.svg':('synedria.svg','image/svg+xml'),'/':('studio.html','text/html'),'/app.js':('app.js','text/javascript'),'/style.css':('style.css','text/css')}.get(self.path)
             if not f:return self.send(404,{})
             self.send(200,Path(__file__).with_name(f[0]).read_bytes(),f[1]+'; charset=utf-8')
         def do_POST(self):

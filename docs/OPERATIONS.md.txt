@@ -1,4 +1,18 @@
-# Synedria Community Edition v1.0.0-beta.7 · Operator guide
+# Synedria Community Edition v1.0.0-rc.1 · Operator guide
+
+## RC1 field checks · 實機驗收
+
+RC1 is a release candidate. Run the following with the installed executable, or replace `synedria` with `./synedria` in a source checkout.
+
+1. **Upgrade and rollback.** Drain jobs and pending notifications. Stop writers. Save a verified snapshot and a separate private copy of the entire workspace and the old program. Keep credentials out of public backups. Save the project name and previous version. In the repository, `./scripts/test_install.sh` tests archived Beta 6 → Beta 7 → installed RC1, Schema 5 → 6 and an isolated rollback to Beta 7. The portable ZIP omits historical archives. The test never downgrades a live database.
+2. **Offline.** Run `synedria --version` and `synedria acceptance`. Expect 9 recorded steps, 0 model calls and REHEARSAL PASS. This creates and deletes a disposable workspace. Simulated seat times may be zero. It makes no inference about real speed. To launch the current project in demo, use `synedria serve`. Use `synedria token` in a private terminal. Studio binds to loopback by default. Rotate a shared token with `synedria rotate`.
+3. **Optional live test.** Only on a machine allowed to contact external services, run `synedria acceptance --live`. Check the printed synthetic prompt and the charge notice. Typing LIVE authorizes up to nine invocations through the default Claude, Codex, Gemini (agy) and Grok CLIs using your signed-in accounts. No private project, approved memory, web search, LINE or Discord is selected. Use a dedicated test account and check provider settings. No automatic retries. Review any provider errors before running again. Four-way overlap must be positive for both waves. It measures simultaneous worker time, which includes CLI overhead. USD and token figures are partial where coverage is incomplete. Temporary data is removed when the command exits. Save the summary locally.
+4. **Mac mini transfer.** On the stopped source use `synedria snapshot`, then `synedria drill PATH`. Transfer privately, preferably using seal and unseal. On the destination use `SYNEDRIA_HOME="$HOME/.synedria-check" synedria restore PATH --project PROJECT` with an unused directory. Use the same environment setting for status and demo. Compare digest, roster, project, decisions and revocations. Restore separate settings and reauthorize any providers independently. Keep the old host stopped. If rolling back, first reconcile later writes and unsent notifications with the old host. Never overwrite a newer workspace.
+5. **72-hour sampling.** With a healthy Studio and a recent verified snapshot, use `synedria soak --hours 72` in another terminal on an awake host. It checks local health, database, unresolved work, snapshot age and configured export presence every five minutes. A failed check, gap over six minutes or insufficient samples fails the run. A short smoke test cannot certify 72 hours. Track real usage and duplicate effects separately. This sampler does not call providers.
+6. **Evidence.** Open the public benchmark. Send only each case question to each arm under equal permissions and budgets. Keep the rubric and outcomes hidden. Compare a single model, a council without memory and a council with approved memory. Have an independent reviewer grade de-identified responses. Export grades, coverage, cost and latency separately. The 20 synthetic cases and six offline checks do not establish a quality advantage.
+7. **Stop conditions.** Halt rollout on data loss, unexpected external disclosure, duplicate paid calls, use of revoked memory, or a failed restore. Verify local-only routing and permissions on the target network before handling restricted data. Live integrations, human judgments, long-run stability and independent safety review are separate from CI.
+
+**中文操作**　先停寫、備份並另存私人設定。安裝後執行 `synedria acceptance`，確認九步與還原檢查都通過。若要測真實四席，在允許外送的機器執行 `synedria acceptance --live`，讀完提示後輸入 LIVE 才會呼叫，最多九次，可能計費。兩輪的 `common_overlap_ms` 都應大於零，這代表四個 CLI 工作時段有重疊。搬機請還原到全新目錄，核對摘要、成員、核准與撤銷紀錄後再切換。原機維持停寫。另開終端機執行 `synedria soak --hours 72`，檢查每五分鐘取樣的健康狀態，期間避免主機休眠。
 
 ## Recovery and comparison
 
@@ -38,9 +52,9 @@ For owner-created Studio roundtables without LINE, Room or incident mode, confir
 
 [Discord Council · Setup guide](DISCORD.md) · Optional owner-only threads with per-seat webhooks, pause, notes and Studio controls. No LINE required. Live Discord delivery pending verification.
 
-[Read-only Research Agent](RESEARCH.md) · Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
+[Read-only Research Agent](RESEARCH.md) · Release candidate · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-rc.1) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
 
-Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.7` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows the current CE release candidate. Use the explicit `ce-v1.0.0-rc.1` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
 Use the installed command (~/.local/bin/synedria) or ./synedria from a checkout. Start with setup. For upgrades, drain pending work, cancel drafts, stop the old server and keep a verified snapshot before switching versions. Existing Schema 6 users need no schema change. Schema 5 users can opt in via synedria upgrade-cases while stopped.
 

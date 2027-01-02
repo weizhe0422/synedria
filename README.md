@@ -1,4 +1,6 @@
-# Synedria Community Edition v1.0.0-beta.7
+# Synedria Community Edition v1.0.0-rc.1
+
+**RC1 · Release candidate for testing.** The default installer now selects RC1. Try `synedria acceptance` for an isolated, offline nine-step check. Switch core Studio controls with **EN / 繁中**. [Field checklist](RELEASE-CHECKS.md) · [20 bilingual cases](https://weizhe0422.github.io/synedria/benchmark.html) · [Beta 7](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7)
 
 **Beta 7 · [Reliability and recovery](https://weizhe0422.github.io/synedria/#reliability)**. Close blocked or uncertain jobs without resending a model call. Snapshots pass an isolated CLI restore before rotation. Review changes, provider usage and human ratings on strategy replays. [Release checks](RELEASE-CHECKS.md) · [Operator guide](docs/OPERATIONS.md)
 
@@ -8,11 +10,11 @@
 
 **Reliability Update** · Open an interrupted Studio council to inspect the timeline, source IDs and saved responses. Confirm a targeted retry or skip a peer review. Named reviews can be reassigned to another existing seat. [Recovery guide](docs/OPERATIONS.md)
 
-[![Community Edition v1.0.0-beta.7](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.7-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7)
+[![Community Edition v1.0.0-rc.1](https://img.shields.io/badge/Community_Edition-v1.0.0--rc.1-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-rc.1) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-rc.1)
 
 Bring your AI agents together. Remember why you decided.
 
-**[Download CE beta ZIP](https://weizhe0422.github.io/synedria/Synedria-CE-1.0.0-beta.7.zip)** · [Install](https://weizhe0422.github.io/synedria/) · [Release notes & checksums](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7) · [Release history](https://github.com/weizhe0422/synedria/releases)
+**[Download CE RC1 ZIP](https://weizhe0422.github.io/synedria/Synedria-CE-1.0.0-rc.1.zip)** · [Install](https://weizhe0422.github.io/synedria/) · [Release notes & checksums](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-rc.1) · [Release history](https://github.com/weizhe0422/synedria/releases)
 
 **New in Beta 4 · [Research Agent](docs/RESEARCH.md)** — Search public sources, choose snippets and audit exact quotations after independent proposals. Off by default. [Studio screenshot](https://weizhe0422.github.io/synedria/#research).
 
@@ -20,9 +22,9 @@ Bring your AI agents together. Remember why you decided.
 
 [Discord Council · Setup guide](docs/DISCORD.md) · Optional owner-only threads with per-seat webhooks, pause, notes and Studio controls. No LINE required. Live Discord delivery pending verification.
 
-> New here? Start with the CE public beta above. GitHub’s Latest label on 4.0.0 refers to the legacy series.
+> New here? Start with the CE release candidate above. GitHub’s Latest label on 4.0.0 refers to the legacy series.
 
-Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.7` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows the current CE release candidate. Use the explicit `ce-v1.0.0-rc.1` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
 Open Observatory for per-turn evidence, usage estimates, team approvals and outcome counts. Choose a single answer or a council with a rule-based route suggestion.
 

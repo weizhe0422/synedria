@@ -130,8 +130,8 @@ class Gate(unittest.TestCase):
         def sample():
             o.provider_counts(dict(usage=dict(input_tokens=40,output_tokens=10),total_cost_usd=0),True)
             return 'valid'
-        self.assertEqual(fleet._run(sample)[2:],([40,10],0))
-        self.assertEqual(fleet._run(lambda:'hello')[2:],(None,None))
+        self.assertEqual(fleet._run(sample)[2:4],([40,10],0))
+        self.assertEqual(fleet._run(lambda:'hello')[2:4],(None,None))
         trace={'0':dict(attempts=2,previous=[dict(error='TimeoutError')],usage=[40,10],cost_usd=0)}
         self.assertEqual(o.metering(trace),dict(calls=2,tokens=50,token_reports=1,usd=0,cost_reports=1))
 

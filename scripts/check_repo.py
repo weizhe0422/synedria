@@ -37,6 +37,10 @@ def inspect():
         elif path in ("synedria", "install.sh", "kairos", "tests.sh", "scripts/check.sh") and index[path][0] != "100755":
             errors.append((path, "needs executable mode"))
     for path, (mode, oid) in index.items():
+        if path == "docs/Synedria-CE-1.0.0-rc.1.zip" and mode == "100644":
+            import hashlib
+            if hashlib.sha256(git("cat-file", "blob", oid)).hexdigest() == "93a185d595d97267048cf5fa83617ef2d5ed6c8659e7eee59c29fa786da51bac":
+                continue
         if path == "docs/Synedria-CE-1.0.0-beta.7.zip" and mode == "100644":
             import hashlib
             if hashlib.sha256(git("cat-file", "blob", oid)).hexdigest() == "86ab84f5df8b211d03aafc751d4d10339adeb7c29e24f5e1e8b8251a89375f93":
@@ -101,7 +105,7 @@ def inspect():
             errors.append((path, "possible credential"))
         if re.fullmatch(r"docs/seat-[0-7]\.png",path) and len(blob)<4096 and blob.startswith(b"\x89PNG\r\n\x1a\n"):
             continue
-        if path in ("web/replay.jpg","docs/replay.jpg","web/strategy.jpg","docs/strategy.jpg","web/decision.jpg","docs/decision.jpg","web/research.jpg","docs/research.jpg","web/operations.jpg","docs/operations.jpg") and blob.startswith(b"\xff\xd8\xff") and blob.endswith(b"\xff\xd9"):
+        if path in ("web/candidate.jpg","docs/candidate.jpg","web/replay.jpg","docs/replay.jpg","web/strategy.jpg","docs/strategy.jpg","web/decision.jpg","docs/decision.jpg","web/research.jpg","docs/research.jpg","web/operations.jpg","docs/operations.jpg") and blob.startswith(b"\xff\xd8\xff") and blob.endswith(b"\xff\xd9"):
             continue
         if path in ("docs/studio.png","docs/console.png") and blob.startswith(b"\x89PNG\r\n\x1a\n"):
             continue

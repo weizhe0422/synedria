@@ -55,8 +55,8 @@ def prior(old):
 def compatible(cfg):
     expected=cfg.get('runtime')
     now=runtime.service()
-    return expected==now or (now['version']=='1.0.0-beta.7' and
-        expected in [dict(now,version=v) for v in ('1.0.0-beta.4','1.0.0-beta.4.1','1.0.0-beta.5','1.0.0-beta.6')] and cfg.get('edition')==43)
+    return expected==now or (now['version']=='1.0.0-rc.1' and
+        expected in [dict(now,version=v) for v in ('1.0.0-beta.4','1.0.0-beta.4.1','1.0.0-beta.5','1.0.0-beta.6','1.0.0-beta.7')] and cfg.get('edition')==43)
 
 def inspect(c, project, owner, sid):
     job=c.execute("""select state,result,topic from jobs where project=? and identity_id=?

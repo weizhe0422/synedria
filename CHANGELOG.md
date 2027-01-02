@@ -1,3 +1,11 @@
+# Synedria Community Edition v1.0.0-rc.1
+
+- Feature freeze. Keep Beta 7 recovery behavior, SQLite schemas and historical tags. Mask the launch token by default. Use `synedria token` privately.
+- Toggle English and Traditional Chinese for core Studio controls. Discussion text, confirmations from the server and some advanced views stay in their original language.
+- Include a disposable acceptance check and a five-minute health sampler. The real four-provider check needs explicit terminal confirmation. No silent paid calls.
+- Expand the bilingual public benchmark to 20 synthetic cases with 5 criteria each. Keep the separate five-case pilot. No public model score is implied.
+- Add upgrade and rollback rehearsals using pinned Beta 6 and Beta 7 packages. See [release checks](RELEASE-CHECKS.md) for scope and outstanding field evidence.
+
 # Synedria Community Edition v1.0.0-beta.7
 
 - Owner-only, revision-bound closure for queued, blocked and uncertain work. Kept Schema 5/6 and earlier CE recovery signatures.

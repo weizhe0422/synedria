@@ -40,11 +40,12 @@ def _run(invoke):
     observatory.usage.set(None)
     observatory.charge.set(None)
     tick = time.monotonic()
+    start = time.time_ns()//1_000_000
     try:body = invoke()
     except Exception as exc:
-        return exc,int((time.monotonic()-tick)*1000),None,None
+        return exc,int((time.monotonic()-tick)*1000),None,None,start
     need(isinstance(body, str) and body.strip(), 'Empty seat response')
-    return body, int((time.monotonic()-tick)*1000), observatory.usage.get(), observatory.charge.get()
+    return body, int((time.monotonic()-tick)*1000), observatory.usage.get(), observatory.charge.get(), start
 
 
 import reliability
@@ -76,7 +77,8 @@ def collect(db, cfg, seq, calls, retry):
             row = trace[pending[future]]
             try:
                 elapsed=0
-                body, elapsed, usage, price = future.result()
+                body, elapsed, usage, price, start = future.result()
+                row['worker_start_ms'] = start
                 if isinstance(body,Exception):raise body
             except Exception as exc:
                 failures.append(exc)

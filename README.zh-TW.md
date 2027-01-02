@@ -1,4 +1,6 @@
-# Synedria Community Edition v1.0.0-beta.7
+# Synedria Community Edition v1.0.0-rc.1
+
+**RC1 · 發布候選版**。預設安裝 RC1，功能已凍結，正式版仍待實機驗收。執行 `synedria acceptance`，可在暫存工作區預演四席九步和還原。Studio 主要操作可切換中英文，部分進階說明與伺服器訊息保留原文。[實機驗收](RELEASE-CHECKS.md) · [20 題雙語盲評](https://weizhe0422.github.io/synedria/benchmark.html#zh) · [Beta 7](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7)
 
 **Beta 7 · [任務結案與復原](https://weizhe0422.github.io/synedria/#reliability)**。未結任務可由擁有者核對後結案，保留紀錄且不重送模型。備份會先在空白工作區實際還原。重演並列條件差異、供應商回報用量與人工評分。[驗收清單](RELEASE-CHECKS.md) · [操作指南](docs/OPERATIONS.md)
 
@@ -8,11 +10,11 @@
 
 **復原更新** · 在 Studio 開啟中斷的議會，檢查各席時間軸、來源編號及暫存回答。可確認單席重試、略過互評，或指定另一位同場成員代為具名互評。[復原指南](docs/OPERATIONS.md)
 
-[![Community Edition v1.0.0-beta.7](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.7-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7)
+[![Community Edition v1.0.0-rc.1](https://img.shields.io/badge/Community_Edition-v1.0.0--rc.1-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-rc.1) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-rc.1)
 
 召集你的 AI 團隊，記住每次決策的理由。
 
-**[下載 CE 測試版 ZIP](https://weizhe0422.github.io/synedria/Synedria-CE-1.0.0-beta.7.zip)** · [安裝指南](https://weizhe0422.github.io/synedria/) · [發行說明與校驗檔](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7) · [歷史版本](https://github.com/weizhe0422/synedria/releases)
+**[下載 CE 候選版 ZIP](https://weizhe0422.github.io/synedria/Synedria-CE-1.0.0-rc.1.zip)** · [安裝指南](https://weizhe0422.github.io/synedria/) · [發行說明與校驗檔](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-rc.1) · [歷史版本](https://github.com/weizhe0422/synedria/releases)
 
 **Beta 4 新增 [Research Agent](docs/RESEARCH.md)**　同意後搜尋公開資料，勾選摘錄，獨立提案後才分享。支援逐字引用檢查。[查看操作畫面](https://weizhe0422.github.io/synedria/#research)。
 
@@ -20,9 +22,9 @@
 
 [Discord Council · Nyx 設定指南](docs/DISCORD.md)　選配的私人伺服器入口，僅限擁有者。確認後開討論串，逐席發言，可暫停並在 Studio 補充。免 LINE。尚未驗證真實投遞。
 
-> 新使用者請從上方的 CE 公開測試版開始。GitHub 標示為 Latest 的 4.0.0 屬於舊版系列。
+> 新使用者請從上方的 CE 候選版開始。GitHub 標示為 Latest 的 4.0.0 屬於舊版系列。
 
-社群版沿用 4.0.0 的功能，獨立編號。官網安裝程式預設安裝 CE 測試版。固定版本請指定 `ce-v1.0.0-beta.7`，僅在同一系列內比較版號。切換前請排空任務、停止服務並備份工作區與私人設定。Schema 5、6 均維持原樣。
+社群版沿用 4.0.0 的功能，獨立編號。官網安裝程式預設安裝 CE 候選版。固定版本請指定 `ce-v1.0.0-rc.1`，僅在同一系列內比較版號。切換前請排空任務、停止服務並備份工作區與私人設定。Schema 5、6 均維持原樣。
 
 Studio 監控中心提供執行路徑、用量估算、提案分權與決策回填統計。工作台可依題建議單席或議會。
 

@@ -6,16 +6,20 @@ trap 'rm -rf "$sandbox"' EXIT
 export HOME="$sandbox/new home"
 unset KAIROS_HOME SYNEDRIA_HOME
 python3 scripts/build_site.py "$sandbox/site"
+if [ -f docs/Synedria-CE-1.0.0-beta.7.zip ] || [ "${GITHUB_ACTIONS:-}" = true ]; then
+  python3 scripts/check_upgrade.py "$sandbox/site/install.sh"
+fi
 cd "$sandbox/site"
 sh -n install.sh
 sh install.sh > "$sandbox/log"
 bin="$HOME/.local/bin/synedria"
-test "$("$bin" --version)" = "1.0.0-beta.7"
-grep -Fq 'Synedria Community Edition v1.0.0-beta.7' "$sandbox/log"
-grep -Fq 'CE v1.0.0-beta.7' "$OLDPWD/app/studio.html"
-grep -Fq 'Synedria-CE-1.0.0-beta.7.zip' index.html
+test "$("$bin" --version)" = "1.0.0-rc.1"
+grep -Fq 'Synedria Community Edition v1.0.0-rc.1' "$sandbox/log"
+grep -Fq 'CE v1.0.0-rc.1' "$OLDPWD/app/studio.html"
+grep -Fq 'Synedria-CE-1.0.0-rc.1.zip' index.html
 test -s screens-v4.json
 printf 'Nova\nReview\n2,1\n1\n18917\n1\ny\n' | "$bin" setup > "$sandbox/log"
+"$bin" acceptance | grep "REHEARSAL PASS"
 original=$("$bin" token)
 sh install.sh > "$sandbox/log"
 test "$original" = "$("$bin" token)"

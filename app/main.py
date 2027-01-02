@@ -72,8 +72,8 @@ def local(uid,discord_service=None):
 
 def main():
     os.umask(0o077)
-    ap=argparse.ArgumentParser(prog='synedria',description='Synedria Community Edition v1.0.0-beta.7 • Private AI council')
-    ap.add_argument('--version',action='version',version='1.0.0-beta.7')
+    ap=argparse.ArgumentParser(prog='synedria',description='Synedria Community Edition v1.0.0-rc.1 • Private AI council')
+    ap.add_argument('--version',action='version',version='1.0.0-rc.1')
     sub=ap.add_subparsers(dest='cmd',required=True)
     for cmd in ('init','restore','demo','serve','recover'):
         a=sub.add_parser(cmd)
@@ -96,6 +96,10 @@ def main():
     for cmd in ('setup','start','status','token','rotate','snapshot','link-line','upgrade-cases'):sub.add_parser(cmd)
     for cmd in ('mcp','reviews'):
         sub.add_parser(cmd).add_argument('--details', action='store_true')
+    sub.add_parser('acceptance',help='Isolated four-seat rehearsal').add_argument('--live',action='store_true')
+    soak=sub.add_parser('soak',help='Sample local health every five minutes')
+    soak.add_argument('--hours',type=int,default=72)
+    soak.add_argument('--port',type=int)
     sub.add_parser('health').add_argument('--port',type=int)
     for cmd in ('service','backup-auto','muse','seal','unseal','search','ingest','drill','report','agent','channel','compare'):
         sub.add_parser(cmd).add_argument('args',nargs=argparse.REMAINDER)
@@ -130,6 +134,7 @@ def main():
     if runtime.local_only:
         need(not runtime.notify and not runtime.room,'Local-only mode disables LINE and OpenAB')
     if runtime.notify or runtime.room:need(runtime.mode=='live','External connectors require --live')
+    if a.cmd=='acceptance':return __import__('acceptance').acceptance(a.live)
     if a.cmd in ('seal','unseal'):return print(vault.portable(a.cmd,a.args))
     if a.cmd=='init':return fresh(a.project)
     if a.cmd=='restore':
@@ -158,6 +163,7 @@ def main():
         import operations
         if a.cmd=='health':return operations.health()
         return {'service':operations.service,'backup-auto':operations.exports,'muse':operations.muse}[a.cmd](a.args)
+    if a.cmd=='soak':return __import__('acceptance').soak(a.hours,runtime.port)
     if a.cmd=='token' or a.cmd=='rotate':return print(studio.token(a.cmd=='rotate'))
     if a.cmd=='link-line':return link()
     if a.cmd=='agent':return roster.manage(a.args)
@@ -202,7 +208,7 @@ def main():
     if sys.stdout.isatty():
         from setup_ui import signature
         print(signature())
-        print('Private Studio token:',studio.token())
+        print('Private Studio token · use synedria token in a separate terminal. Keep it private.')
     if a.cmd=='discord':
         runtime.discord_enabled=True
         print('Discord Council ·',runtime.mode,'· Discord receives meeting content. Waiting for Nyx login.',flush=True)

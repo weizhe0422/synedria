@@ -138,7 +138,7 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,replay=None,reflect=None,strategy_
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria Community Edition v1.0.0-beta.7 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria Community Edition v1.0.0-rc.1 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
             rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]
@@ -355,7 +355,7 @@ def perform(c,uid,sid,retry=False):
             reliability.phase(info,cfg,i)
             if cfg.get('strategy') and i>=len(cfg['roster']):
                 info['phase']+=' Apply this review method in the requested output language: '+cfg['strategy']['text']
-            if cfg.get('runtime',{}).get('version') in ('1.0.0-beta.5','1.0.0-beta.6','1.0.0-beta.7') and cfg.get('mode')=='roundtable':
+            if cfg.get('runtime',{}).get('version') in ('1.0.0-beta.5','1.0.0-beta.6','1.0.0-beta.7','1.0.0-rc.1') and cfg.get('mode')=='roundtable':
                 if step['label']=='交叉評論':
                     info['phase']+=' State your prior position, any change and its reason. Never count skipped reviews.'
                 elif i==n-1:
