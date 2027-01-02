@@ -28,7 +28,7 @@ def panel(c, project, owner, sid):
                          where project=? and sid=? order by seq""", (project, sid)).fetchall()
         with mutex:
             partial = preview.get(sid, "") if state=="calling" else ""
-        return dict(partial=partial,state=state, status=data['status'], topic=topic, total=n,
+        return dict(partial=partial,state=__import__('reliability').display_state(state,data), status=data['status'], topic=topic, total=n,
                     turns=rows[1:], live=live, blind=cfg.get('style')=='blind',
                     steps=[[s['who'], s['label']] for s in cfg.get('steps', [])],
                     environment=data.get('environment',cfg.get('runtime',{})))

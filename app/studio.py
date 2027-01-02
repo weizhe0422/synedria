@@ -21,14 +21,14 @@ def token(rotate=False):
 def state(c,uid,live):
     who=g.owner(c,runtime.identity(uid),uid)
     agents=[dict(**x,availability=roster.availability(x)) for x in roster.read().values()]
-    jobs=[dict(num=f'K{n:03}',id=sid,topic=q,state=s,environment=json.loads(raw).get('environment',json.loads(raw).get('cfg',{}).get('runtime',{})),status=json.loads(raw)['status'],checks=json.loads(raw).get('checks',{}))
+    jobs=[dict(num=f'K{n:03}',id=sid,topic=q,state=__import__('reliability').display_state(s,json.loads(raw)),environment=json.loads(raw).get('environment',json.loads(raw).get('cfg',{}).get('runtime',{})),status=json.loads(raw)['status'],checks=json.loads(raw).get('checks',{}))
        for n,sid,q,s,raw in c.execute("select rowid,id,topic,state,result from jobs where identity_id=? and project=? and mode='line46' order by rowid desc limit 80",(who,e.P))]
     meetings=[dict(id=sid,title=t,ts=ts,count=n) for sid,t,ts,n in c.execute("""select l.sid,l.body,l.created,a.n from lab_v1 l join
       (select sid,min(seq) as first,max(seq) as last,count(*) n from lab_v1 join meetings using(sid) where project=? group by sid) a on l.seq=a.first order by a.last desc""",(e.P,))]
     memories=[dict(id=i,key=key,body=b,origin=o,status=s,until=u,ref=r,base=base,reviewer=by,at=at,
         version=k.revision(c,(e.P,'project',key)),expected=rev) for i,key,b,o,s,u,r,base,by,at,rev in
         c.execute("select id,fact_key,content,origin,status,valid_until,source_ref,supersedes,reviewed_by,reviewed_at,expected_revision from memories where project=? and scope='project' order by id desc",(e.P,))]
-    snaps=[dict(name=d.name,ts=int(d.stat().st_mtime)) for d in vault.latest()[:8]]
+    snaps=[dict(name=d.name,ts=int(d.stat().st_mtime),rehearsed=vault.rehearsed(d)) for d in vault.latest()[:8]]
     import insights
     return dict(strategies=strategy.library(c,e.P,who),safety=insights.safety(c),health=insights.health(c,e.P,who),discord_enabled=getattr(runtime,'discord_enabled',False),reviews=__import__("followup").queue(c,e.P,who),schema=c.execute('pragma user_version').fetchone()[0],preferences=runtime.prefs,templates=__import__('extension').templates(),environment=runtime.service(),agents=agents,jobs=jobs,meetings=meetings,memories=memories,backups=snaps,live=live,project=e.P)
 def api(c,uid,live,x):
@@ -57,6 +57,7 @@ def api(c,uid,live,x):
     if op=='sources':
         row=c.execute('select spec from runs join lab_v1 on seq=first_seq join meetings using(sid) where project=? and sid=?',(e.P,x['id'])).fetchone()
         return json.loads(row[0]).get('research',[]) if row else []
+    if op=='close_job':return __import__('reliability').close_job(c,e.P,owner,x)
     if op=='inspect_job':return __import__('reliability').inspect(c,e.P,owner,x['id'])
     if op=='resolve_seat':return __import__('reliability').enqueue(c,e.P,owner,x)
     if op=='fleet':return __import__('fleet').board(c,e.P,owner)
@@ -74,6 +75,11 @@ def api(c,uid,live,x):
     if op=='choose':return teams.suggest(x['topic'],int(x['limit']))
     if op=='command':return e.handle(c,uid,'studio:'+secrets.token_hex(16),x['text'],live,'Studio',
         replay=x.get('replay'),reflect=x.get('reflect'),strategy_id=x.get('strategy_id'),research_ids=x.get('research_ids'),parent=x.get('parent'),incident=x.get('incident'),language=x.get('language','auto'),budget=x.get('memory_budget','standard'))
+    if op=='drill7':
+        src=next((d for d in vault.latest() if d.name==x.get('name') and not d.is_symlink()),None)
+        need(src,'Snapshot not found')
+        return vault.rehearse(src,e.P)
+    if op=='grade7':return strategy.grade(c,e.P,owner,x)
     if op=='backup':return str(vault.snapshot())
     with line.lock('.chair.lock',wait=.3):
         if op=='decision':return session.decision(c,e.P,owner,x)

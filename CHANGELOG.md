@@ -1,3 +1,10 @@
+# Synedria Community Edition v1.0.0-beta.7
+
+- Owner-only, revision-bound closure for queued, blocked and uncertain work. Kept Schema 5/6 and earlier CE recovery signatures.
+- Run a real isolated restore on every new snapshot, compare the project, digest and roster before promotion, and let users repeat a drill in Studio. Keep the last good backup if a rehearsal fails.
+- Compare replay settings before judging a strategy. Human scores are one per replay and stay local. Expose reported input/output tokens and USD with coverage. Classify HTTP, timeout and CLI failures without storing raw diagnostics.
+- Exercise lock contention, strategy revocation, partial failure, replay grading and optional Discord SDK in regression tests. No stable release or effectiveness claim.
+
 # Synedria Community Edition v1.0.0-beta.6
 
 - Reflection Agent flags workflow gaps locally. An optional seat reviews process metrics after confirmation.

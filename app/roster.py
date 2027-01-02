@@ -156,13 +156,15 @@ def chat(p,prompt):
         data=json.dumps(dict(model=p['model'],messages=[dict(role='user',content=prompt)],stream=streaming)).encode()
         conn.request('POST',u.path,data,headers)
         r=conn.getresponse()
-        need(r.status==200,f'模型 API HTTP {r.status}，未重試')
+        if r.status!=200:
+            from reliability import ModelError
+            kind={401:'auth',403:'access',408:'timeout',429:'rate-limit',402:'quota'}.get(
+                r.status,'provider' if r.status>=500 else 'request')
+            raise ModelError(f'模型 API HTTP {r.status}，未重試',kind,r.status,len(prompt),0)
         if streaming and r.getheader('Content-Type','').split(';')[0].strip()=='text/event-stream':
             return session.stream(r)
         obj=json.loads(r.read(2097152))
-        u=obj.get('usage')
-        if isinstance(u,dict) and all(type(u.get(k))==int and 0<=u[k]<=10**10 for k in ('prompt_tokens','completion_tokens')):
-            __import__('observatory').usage.set([u['prompt_tokens'],u['completion_tokens']])
+        __import__('observatory').provider_counts(obj)
         choice=obj['choices'][0]
         need(choice.get('finish_reason') not in ('length','content_filter'),'回覆被截斷')
         text=choice['message']['content']

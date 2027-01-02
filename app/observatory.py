@@ -4,6 +4,31 @@ import runtime
 from gateway040 import need
 
 usage=contextvars.ContextVar('usage',default=None)
+charge=contextvars.ContextVar('charge',default=None)
+
+
+def provider_counts(obj,claude=False):
+    fields=('input_tokens','output_tokens') if claude else ('prompt_tokens','completion_tokens')
+    counts=obj.get('usage')
+    if isinstance(counts,dict) and all(type(counts.get(key))==int and 0<=counts[key]<=10**10 for key in fields):
+        usage.set([counts[key] for key in fields])
+    price=obj.get('total_cost_usd')
+    if type(price) in (int,float) and 0<=price<=10**8 and math.isfinite(price):
+        charge.set(price)
+
+
+def metering(trace):
+    calls=[]
+    for row in trace.values():
+        calls.extend(row.get('previous',[]))
+        if not row.get('skipped'):calls.append(row)
+        # Some pre-Beta 5 traces contain only the last attempt.
+        calls.extend({} for _ in range(min(1000,row.get('attempts',1)-len(row.get('previous',[]))-1)))
+    tokens=[sum(t['usage']) for t in calls if t.get('usage')]
+    prices=[t['cost_usd'] for t in calls if t.get('cost_usd') is not None]
+    return dict(calls=len(calls),tokens=sum(tokens) if tokens else None,token_reports=len(tokens),
+                usd=sum(prices) if prices else None,cost_reports=len(prices))
+
 secret=re.compile(r'(?i)(?:\b(?:password|access_token|api[_-]?key|client_secret)\s*[:=]\s*\S+|authorization:\s*bearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|://[^/\s:@]+:[^/\s@]+@)')
 
 @contextlib.contextmanager

@@ -138,14 +138,14 @@ def handle(c,uid,eid,cmd,live,source='LINE',*,replay=None,reflect=None,strategy_
         if cmd=='狀態':
             n,m=c.execute("select count(distinct sid),count(*) from meetings join lab_v1 using(sid) where project=?",(P,)).fetchone()
             a=c.execute("select count(*) from memories where project=? and scope='project' and status='approved' and (valid_until is null or valid_until>date('now'))",(P,)).fetchone()[0]
-            return message(f'Synedria Community Edition v1.0.0-beta.6 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
+            return message(f'Synedria Community Edition v1.0.0-beta.7 · {"真實" if live else "預演"} · {P} · Schema {c.execute("pragma user_version").fetchone()[0]}\n{n} 場會議 · {m} 則訊息 · 有效專案記憶 {a} 筆\n本次未呼叫 AI',('進度','進度'),('報告','報告'),('流程','流程'))
         if cmd=='進度':
             rows=c.execute("""select id,state,result,rowid,topic from jobs where identity_id=? and mode='line46' and project=? order by rowid desc limit 6""",(who,P)).fetchall()
             rows=[r for r in rows if not json.loads(r[2]).get('cfg',{}).get('incident')]
             lines=[]
             for sid,state,raw,number,title in rows:
                 desc=json.loads(raw).get('status',state)
-                label={'queued':'排隊','calling':'執行中','unknown':'待查 unknown','done':'完成','cancelled':'取消'}[state]
+                label={'blocked':'已阻擋','queued':'排隊','calling':'執行中','unknown':'待查 unknown','done':'完成','cancelled':'取消'}[reliability.display_state(state,json.loads(raw))]
                 lines.append(f'K{number:03} · {label} · {desc}\n{title.splitlines()[0][:32]} · {sid}')
             return message('\n'.join(lines) or '尚未開始',*[(f'K{num:03} 報告',f'報告 {sid}') for sid,state,_,num,_ in rows if state=='done'])
         if re.match(r'^(單席|快議|圓桌|盲評|辯論|分工|自動)\s+\S',cmd):
@@ -256,7 +256,7 @@ def claim(c,uid):
         c.execute("update jobs set state='calling' where id=?",r)
         c.execute("""insert into call_intent(job,started,state) values(?,?,'calling') on conflict(job) do update set state='calling'""",(r[0],int(time.time())))
         return r[0]
-def interrupt(c,sid,reason):
+def interrupt(c,sid,reason,blocked=False):
     with transaction(c):
         row=c.execute("select result from jobs where id=? and state='calling' and mode='line46'",(sid,)).fetchone()
         if not row:return
@@ -264,7 +264,11 @@ def interrupt(c,sid,reason):
         data.pop('resolution',None)
         env=data.get('cfg',{}).get('runtime',{})
         flags=(' --live' if env.get('mode')=='live' else '')+(' --line' if env.get('line') else '')+(' --openab' if env.get('openab') else '')
-        data['status']=reason+'，未重送。請在 Mac 執行 synedria recover '+sid+flags
+        if blocked:
+            data['blocked']=True
+            data['status']=reason+' · 已阻擋，請至 Studio 核對並結案'
+        else:
+            data['status']=reason+'，未重送。請在 Mac 執行 synedria recover '+sid+flags
         c.execute("update jobs set state='unknown',result=? where id=?",(dump(data),sid))
         c.execute("update call_intent set state='unknown' where job=?",(sid,))
 def quarantine(c,uid):
@@ -280,16 +284,20 @@ def perform(c,uid,sid,retry=False):
     roster.check_live(cfg,line=True)
     need(reliability.compatible(cfg),'執行環境改變，請核對原模式')
     for step in cfg['steps']:roster.local_guard(step['agent'])
-    key=None if runtime.mode=='demo' else k.preflight({s['agent']['adapter'] for s in cfg['steps']})
     n=len(cfg['steps'])
     memo=knowledge.select(c,P,topic,cfg.get('memory_budget','standard'))
     def validate():
-        strategy.validate(c,P,who,cfg)
-        __import__('observatory').guard(P,cfg,topic)
+        try:
+            strategy.validate(c,P,who,cfg)
+            __import__('observatory').guard(P,cfg,topic)
+        except ValueError as exc:
+            raise reliability.Blocked(str(exc)) from None
         roster.check_live(cfg,line=True)
         need(g.owner(c,runtime.identity(uid),uid)==who,'身分已變更')
-        need(knowledge.digest(knowledge.select(c,P,topic,cfg.get('memory_budget','standard')))==cfg['memory_hash'],'記憶已變更，請另開會議')
+        if knowledge.digest(knowledge.select(c,P,topic,cfg.get('memory_budget','standard')))!=cfg['memory_hash']:
+            raise reliability.Blocked('記憶已變更，請另開會議')
     validate()
+    key=None if runtime.mode=='demo' else k.preflight({s['agent']['adapter'] for s in cfg['steps']})
     if not k.current(c,sid):
         with transaction(c):
             if cfg.get('incident'):__import__('incidents').link(c,P,who,cfg,sid)
@@ -347,7 +355,7 @@ def perform(c,uid,sid,retry=False):
             reliability.phase(info,cfg,i)
             if cfg.get('strategy') and i>=len(cfg['roster']):
                 info['phase']+=' Apply this review method in the requested output language: '+cfg['strategy']['text']
-            if cfg.get('runtime',{}).get('version') in ('1.0.0-beta.5','1.0.0-beta.6') and cfg.get('mode')=='roundtable':
+            if cfg.get('runtime',{}).get('version') in ('1.0.0-beta.5','1.0.0-beta.6','1.0.0-beta.7') and cfg.get('mode')=='roundtable':
                 if step['label']=='交叉評論':
                     info['phase']+=' State your prior position, any change and its reason. Never count skipped reviews.'
                 elif i==n-1:
@@ -418,6 +426,9 @@ def perform(c,uid,sid,retry=False):
         if runtime.notify:c.execute("insert into outbox(job,identity_id,message,state) values(?,?,?,'pending')",(sid,who,dump(payload)))
 def execute(c,uid,sid,retry=False):
     try:perform(c,uid,sid,retry)
+    except reliability.Blocked as exc:
+        interrupt(c,sid,str(exc),blocked=True)
+        return False
     except Exception as exc:
         why='請檢查 OpenAB 8790' if isinstance(exc,ConnectionRefusedError) else type(exc).__name__
         if isinstance(exc,ValueError) and str(exc) in ('Room 發布結果不明','記憶已變更，請另開會議','等待超過一小時，請人工恢復'):why=str(exc)

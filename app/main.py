@@ -72,8 +72,8 @@ def local(uid,discord_service=None):
 
 def main():
     os.umask(0o077)
-    ap=argparse.ArgumentParser(prog='synedria',description='Synedria Community Edition v1.0.0-beta.6 • Private AI council')
-    ap.add_argument('--version',action='version',version='1.0.0-beta.6')
+    ap=argparse.ArgumentParser(prog='synedria',description='Synedria Community Edition v1.0.0-beta.7 • Private AI council')
+    ap.add_argument('--version',action='version',version='1.0.0-beta.7')
     sub=ap.add_subparsers(dest='cmd',required=True)
     for cmd in ('init','restore','demo','serve','recover'):
         a=sub.add_parser(cmd)
@@ -137,8 +137,7 @@ def main():
         vault.inspect(src)
         with contextlib.closing(sqlite3.connect((src/'kairos.db').as_uri()+'?mode=ro',uri=True)) as c:
             need(c.execute('select 1 from projects where name=?',(a.project,)).fetchone(),'Unknown project')
-            need(not c.execute("select 1 from jobs where mode='line46' and state!='done' and state!='cancelled'").fetchone(),'Resolve outstanding jobs on old system first')
-            need(not c.execute("select 1 from outbox o join jobs j on j.id=o.job where j.mode='line46' and o.state='pending'").fetchone(),'Drain notifications before migrating')
+            vault.ready(c)
         vault.restore(src)
         return configure(a.project)
     if a.cmd=='demo' and not k.FILE.exists():fresh(a.project)
@@ -172,7 +171,7 @@ def main():
                 __import__('incidents').migrate(c,vault.inspect(backup)['digest'])
             return print('Schema 6 ready')
     if a.cmd=='snapshot':return print(vault.snapshot())
-    if a.cmd=='drill':return print(vault.inspect(Path(a.args[0]).expanduser()))
+    if a.cmd=='drill':return print(vault.rehearse(Path(a.args[0]).expanduser(),e.P))
     if a.cmd=='report':return manager.report(a.args[0])
     if a.cmd=='compare':return print(__import__('compare').build(a.args))
     with e.db() as c:
@@ -185,7 +184,7 @@ def main():
             print('Assistant',runtime.prefs.get('assistant','Synedria'),'• start',runtime.prefs.get('startup','demo'))
             print('Studio port',runtime.port,manager.port(runtime.port))
             print('Available CLI',[n for n,b in roster.CLI.items() if shutil.which(b)])
-            print('Jobs',c.execute("select state,count(*) from jobs where project=? and mode='line46' group by state",(e.P,)).fetchall())
+            print('Jobs',c.execute("select case when state='unknown' and json_extract(result,'$.blocked') then 'blocked' else state end,count(*) from jobs where project=? and mode='line46' group by 1",(e.P,)).fetchall())
             return
         if a.cmd=='search':return print(e.dump(extension.search(c,e.P,' '.join(a.args))))
         if a.cmd=='ingest':

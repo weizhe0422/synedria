@@ -1,4 +1,12 @@
-# Synedria Community Edition v1.0.0-beta.6 · Operator guide
+# Synedria Community Edition v1.0.0-beta.7 · Operator guide
+
+## Recovery and comparison
+
+- Go to 議會營運 or open a recent job. A blocked job failed a policy check. Inspect the reason and start a fresh preview after resolving it. An unknown call might already have reached the provider. Compare its history before deciding whether to retry. Use 結案，不重送 and confirm to permanently close an unresolved job or a queued one. The owner, time, previous state and trace are retained. Running jobs cannot be closed. Closing does not recall earlier requests, issue refunds or turn an incomplete meeting into consensus.
+- Wait for notifications to drain. Run `synedria snapshot`, then `synedria drill /absolute/path/to/snapshot` or choose 備份 → 驗證還原. New snapshots already run the same restore procedure against a throwaway workspace before rotation. The drill compares database digest, selected project and roster. Allow space for temporary copies. For older backups, an absent marker means no recorded rehearsal. It says nothing about current freshness. Keep a separate encrypted offline copy, the correct project name and private configuration. Never restore into a live workspace.
+- If an older version cannot export because of a stuck job, stop writers and privately copy the entire data directory first, including sidecar files. Upgrade the application only, inspect the unresolved job in Studio, resolve or close it and make a verified snapshot. Never publish a workspace, token, backup or live transcript.
+- In 反思與重演, check configuration differences before grading. 回填策略效果 records one local owner judgment, with rationale, for a replay that applies a different strategy. 策略記憶 shows the sample and how many comparisons had other changes. No automatic approval or ranking. Token counts refer to provider input and output fields only. Separately metered cache usage is excluded. USD is reported by the provider when available. Coverage is known reports over recorded attempts. A partial subtotal is not a bill. Unknown price stays unknown.
+- 在「議會營運」選擇待核對任務。結案後不可恢復，已送出的呼叫仍可能計費。在「備份」按「驗證還原」檢查快照，搬機前另存設定與密鑰。重演若改了記憶、席位或會中補充等條件，請在人工評分時一併考量。
 
 ## Studio · Reflection Agent, Strategy Memory and Council Replay
 
@@ -30,9 +38,9 @@ For owner-created Studio roundtables without LINE, Room or incident mode, confir
 
 [Discord Council · Setup guide](DISCORD.md) · Optional owner-only threads with per-seat webhooks, pause, notes and Studio controls. No LINE required. Live Discord delivery pending verification.
 
-[Read-only Research Agent](RESEARCH.md) · Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.6) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
+[Read-only Research Agent](RESEARCH.md) · Public beta · [CE release notes](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7) · [Previous releases](https://github.com/weizhe0422/synedria/releases)
 
-Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.6` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
+Community Edition continues the 4.0.0 codebase under a separate version series. The website installer follows CE beta. Use the explicit `ce-v1.0.0-beta.7` tag for a pinned release. Compare versions only within a series. Drain jobs, stop services and back up your workspace and private configuration before switching. Schema 5 and 6 remain unchanged.
 
 Use the installed command (~/.local/bin/synedria) or ./synedria from a checkout. Start with setup. For upgrades, drain pending work, cancel drafts, stop the old server and keep a verified snapshot before switching versions. Existing Schema 6 users need no schema change. Schema 5 users can opt in via synedria upgrade-cases while stopped.
 

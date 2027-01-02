@@ -1,4 +1,6 @@
-# Synedria Community Edition v1.0.0-beta.6
+# Synedria Community Edition v1.0.0-beta.7
+
+**Beta 7 · [任務結案與復原](https://weizhe0422.github.io/synedria/#reliability)**。未結任務可由擁有者核對後結案，保留紀錄且不重送模型。備份會先在空白工作區實際還原。重演並列條件差異、供應商回報用量與人工評分。[驗收清單](RELEASE-CHECKS.md) · [操作指南](docs/OPERATIONS.md)
 
 **Beta 6 · [策略記憶、會後反思與議會重演](https://weizhe0422.github.io/synedria/#strategy)**　從已完成的議會開啟「反思與重演」，核准一條檢查方法，再選擇是否套用到重演。[操作與限制](docs/OPERATIONS.md)
 
@@ -6,11 +8,11 @@
 
 **復原更新** · 在 Studio 開啟中斷的議會，檢查各席時間軸、來源編號及暫存回答。可確認單席重試、略過互評，或指定另一位同場成員代為具名互評。[復原指南](docs/OPERATIONS.md)
 
-[![Community Edition v1.0.0-beta.6](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.6-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.6) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.6)
+[![Community Edition v1.0.0-beta.7](https://img.shields.io/badge/Community_Edition-v1.0.0--beta.7-0e766e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7) [![Public Beta](https://img.shields.io/badge/Public_Beta-854d0e?style=flat-square)](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7)
 
 召集你的 AI 團隊，記住每次決策的理由。
 
-**[下載 CE 測試版 ZIP](https://weizhe0422.github.io/synedria/Synedria-CE-1.0.0-beta.6.zip)** · [安裝指南](https://weizhe0422.github.io/synedria/) · [發行說明與校驗檔](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.6) · [歷史版本](https://github.com/weizhe0422/synedria/releases)
+**[下載 CE 測試版 ZIP](https://weizhe0422.github.io/synedria/Synedria-CE-1.0.0-beta.7.zip)** · [安裝指南](https://weizhe0422.github.io/synedria/) · [發行說明與校驗檔](https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7) · [歷史版本](https://github.com/weizhe0422/synedria/releases)
 
 **Beta 4 新增 [Research Agent](docs/RESEARCH.md)**　同意後搜尋公開資料，勾選摘錄，獨立提案後才分享。支援逐字引用檢查。[查看操作畫面](https://weizhe0422.github.io/synedria/#research)。
 
@@ -20,7 +22,7 @@
 
 > 新使用者請從上方的 CE 公開測試版開始。GitHub 標示為 Latest 的 4.0.0 屬於舊版系列。
 
-社群版沿用 4.0.0 的功能，獨立編號。官網安裝程式預設安裝 CE 測試版。固定版本請指定 `ce-v1.0.0-beta.6`，僅在同一系列內比較版號。切換前請排空任務、停止服務並備份工作區與私人設定。Schema 5、6 均維持原樣。
+社群版沿用 4.0.0 的功能，獨立編號。官網安裝程式預設安裝 CE 測試版。固定版本請指定 `ce-v1.0.0-beta.7`，僅在同一系列內比較版號。切換前請排空任務、停止服務並備份工作區與私人設定。Schema 5、6 均維持原樣。
 
 Studio 監控中心提供執行路徑、用量估算、提案分權與決策回填統計。工作台可依題建議單席或議會。
 

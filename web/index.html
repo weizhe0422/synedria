@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Synedria Community Edition v1.0.0-beta.6 — Strategy Memory & Council Replay</title>
+<title>Synedria Community Edition v1.0.0-beta.7 — Recovery and Replay</title>
 <meta name="description" content="Run an incident review on your own machine. Replay the evidence, compare hypotheses and check predictions against outcomes.">
 <meta name="theme-color" content="#0b0911"><link rel="icon" href="owl-icon.svg"><link rel="stylesheet" href="style.css?v=40">
 <style>
@@ -63,37 +63,45 @@ body:has(#screenView[open]){overflow:hidden}
 #operations img{width:100%;height:auto;border:1px solid #564760;border-radius:12px}
 #operations figcaption{font-size:13px;color:#bcb6ca;margin-top:8px}
 @media(max-width:820px){#operations{grid-template-columns:1fr;gap:24px}}
-:is(#research,#evidence,#strategy){display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;padding-block:60px 18px}
-:is(#research,#evidence,#strategy) h2{font-size:clamp(2rem,3.7vw,3.8rem);line-height:1.1;letter-spacing:-.035em;margin:18px 0}
-:is(#research,#evidence,#strategy) p{line-height:1.65;color:#d3cadb}
-:is(#research,#evidence,#strategy) small,:is(#research,#evidence,#strategy) a{color:#efbddd}
-:is(#research,#evidence,#strategy) figure{margin:0 auto;width:min(100%,370px)}
-:is(#research,#evidence,#strategy) img{width:100%;height:auto;border-radius:15px;border:1px solid #654f73}
-:is(#research,#evidence,#strategy) figcaption{font-size:13px;color:#baaac6;margin-top:8px}
-@media(max-width:740px){:is(#research,#evidence,#strategy){grid-template-columns:1fr;gap:24px}}
+:is(#research,#evidence,#strategy,#reliability){display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;padding-block:60px 18px}
+:is(#research,#evidence,#strategy,#reliability) h2{font-size:clamp(2rem,3.7vw,3.8rem);line-height:1.1;letter-spacing:-.035em;margin:18px 0}
+:is(#research,#evidence,#strategy,#reliability) p{line-height:1.65;color:#d3cadb}
+:is(#research,#evidence,#strategy,#reliability) small,:is(#research,#evidence,#strategy,#reliability) a{color:#efbddd}
+:is(#research,#evidence,#strategy,#reliability) figure{margin:0 auto;width:min(100%,370px)}
+:is(#research,#evidence,#strategy,#reliability) img{width:100%;height:auto;border-radius:15px;border:1px solid #654f73}
+:is(#research,#evidence,#strategy,#reliability) figcaption{font-size:13px;color:#baaac6;margin-top:8px}
+@media(max-width:740px){:is(#research,#evidence,#strategy,#reliability){grid-template-columns:1fr;gap:24px}}
 </style></head><body>
 <header><div class="wrap bar">
 <a class="brand" href="#home"><img src="synedria.svg?v=owl" width="43" height="43" alt="">Synedria</a>
 <nav><a href="#features" data-zh="功能">Features</a><a class="benchLink" href="benchmark.html" data-zh="公開評測">Benchmark</a><a href="#modes" data-zh="議事模式">Modes</a><a href="#guide" data-zh="使用指南">Docs</a></nav>
 <button id="lang" aria-label="Switch language">繁中</button>
-<a class="source" href="Synedria-CE-1.0.0-beta.6.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-zh="原始碼">Source</span></a>
+<a class="source" href="Synedria-CE-1.0.0-beta.7.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-zh="原始碼">Source</span></a>
 </div></header>
 <main id="home">
 <section class="hero wrap">
 <figure class="visual"><div class="orbits"><img src="synedria.svg?v=owl" alt="Nyx" fetchpriority="high"></div><figcaption>NYX <span>/</span> <span data-zh="議會夜梟">THE COUNCIL OWL</span></figcaption></figure>
-<div class="intro"><div class="eyebrow"><i></i> COMMUNITY EDITION <span>/</span> v1.0.0-beta.6 · PUBLIC BETA</div>
+<div class="intro"><div class="eyebrow"><i></i> COMMUNITY EDITION <span>/</span> v1.0.0-beta.7 · PUBLIC BETA</div>
 <h1><span data-zh="追蹤每一席，">Trace the work.</span><br><em data-zh="驗證每個決策。">Check the call.</em></h1>
 <p data-zh="召集你的 AI 團隊，記住每次決策的理由。選擇單席回答或多模型議會。查看每一席讀過的證據，讓同事提交議題，再用實際結果檢驗當初的預測。">Bring your AI agents together. Remember why you decided. See which evidence each agent received, review your team’s proposals and check predictions against real outcomes.</p>
 <div class="install" id="install">
 <div class="tabs"><button data-method="curl" aria-pressed="true">curl</button><button data-method="zip" aria-pressed="false">ZIP</button><span>macOS · Linux</span></div>
 <div class="cmd"><b>$</b><code id="command">curl -fsSL https://weizhe0422.github.io/synedria/install.sh | sh</code><button id="copy" aria-label="Copy command" title="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg></button></div>
 <div class="hint" id="curl"><span data-zh="需要 Python 3.11+">Requires Python 3.11+</span> <span>·</span> <a href="install.sh" download data-zh="下載並檢閱腳本">Inspect installer</a></div>
-<div class="hint" id="zip" hidden><a href="Synedria-CE-1.0.0-beta.6.zip" download data-zh="下載 ZIP">Download ZIP</a> <span data-zh="解壓縮至 Downloads 後執行上方指令">then extract in Downloads before running.</span></div>
+<div class="hint" id="zip" hidden><a href="Synedria-CE-1.0.0-beta.7.zip" download data-zh="下載 ZIP">Download ZIP</a> <span data-zh="解壓縮至 Downloads 後執行上方指令">then extract in Downloads before running.</span></div>
 <output aria-live="polite"></output></div>
 </div></section>
 <section class="compat"><div class="wrap"><small data-zh="支援後端">WORKS WITH</small><strong>Claude</strong><strong>Codex</strong><strong>Gemini</strong><strong>Grok</strong><strong>Muse</strong><span data-zh="相容 Chat Completions 的 API">Chat Completions API</span></div></section>
+<section class="wrap" id="reliability">
+<div><small>CE BETA 7　/　RELIABILITY</small>
+<h2 data-zh="中斷後，從紀錄接手。">Pick up where a council stopped.</h2>
+<p data-zh="先查哪一席已送出、哪一席被阻擋。擁有者可保留紀錄並結案，避免重送。新備份會先在空白工作區完成還原演練。">Inspect interrupted calls and policy blocks. Close a job without resending a request. Each new backup must restore into a clean temporary workspace before it is kept.</p>
+<p data-zh="比較重演條件、供應商回報的用量與費用，再記錄策略是否有幫助。缺少的資料標示為未知。">Check what changed and how much usage providers reported. Record whether the strategy helped, with missing costs marked unknown.</p>
+<a href="OPERATIONS.md.txt" data-zh="查看復原與重演指南 →">Recovery and replay guide →</a></div>
+<figure><a href="replay.jpg" target="_blank" rel="noopener"><img src="replay.jpg" alt="Studio replay comparison and strategy review"></a><figcaption data-zh="Studio 實際畫面 · 合成資料 · 點圖放大">Studio with synthetic data · open full size</figcaption></figure>
+</section>
 <section class="wrap" id="strategy">
-<div><small>NEW　/　CE BETA 6　 ·　 REFLECTION AGENT</small>
+<div><small>STRATEGY MEMORY　/　REFLECTION AGENT</small>
 <h2 data-zh="換個方法，重看同一道題。">Same question. A different review.</h2>
 <p data-zh="哪一席漏了互評？哪些引文需要核對？Reflection Agent 在本機標出步驟，由你決定要把哪種檢查方法存入策略記憶。">Reflection Agent flags skipped reviews and citations to check locally. Save a review method in Strategy Memory with your approval.</p>
 <p data-zh="用 Council Replay 保留原題、席位和當時的研究摘錄，隱藏舊答案與專案記憶。選用核准策略，確認後再執行，並排比較兩次結論。">Council Replay reuses the question, seats and saved excerpts without importing previous answers or project memories. Choose a strategy, confirm a new run and compare both conclusions.</p>
@@ -162,7 +170,7 @@ body:has(#screenView[open]){overflow:hidden}
 <h3 data-zh="查找相似事故，驗證異議">Check past predictions</h3>
 <p data-zh="以標題、決策鍵與全文搜尋本機舊案，逐條回填預測與異議的驗證結果。盲評提示不會自動帶入歷史結論。">Find related local cases by title, decision key or full text. Record a verdict for each prediction or objection. Blind review prompts omit past outcomes by default.</p></article>
 </div>
-<div class="links"><a href="OPERATIONS.md.txt" data-zh="監控與團隊權限指南 →">Observatory and access guide →</a><a href="#modes" data-zh="比較六種討論方式 →">Compare six meeting modes →</a><a href="https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.6" data-zh="公開測試版說明 ↗">Beta release notes ↗</a><a href="https://github.com/weizhe0422/synedria/releases" data-zh="歷史版本 ↗">All releases ↗</a></div>
+<div class="links"><a href="OPERATIONS.md.txt" data-zh="監控與團隊權限指南 →">Observatory and access guide →</a><a href="#modes" data-zh="比較六種討論方式 →">Compare six meeting modes →</a><a href="https://github.com/weizhe0422/synedria/releases/tag/ce-v1.0.0-beta.7" data-zh="公開測試版說明 ↗">Beta release notes ↗</a><a href="https://github.com/weizhe0422/synedria/releases" data-zh="歷史版本 ↗">All releases ↗</a></div>
 </section>
 <section class="wrap part" id="council"><div class="eyebrow">02 / <span data-zh="議會工作流程">COUNCIL WORKFLOW</span></div>
 <h2 data-zh="從提問到決策，全程由你主持。">Take the chair.</h2>

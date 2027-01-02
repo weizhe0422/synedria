@@ -68,6 +68,7 @@ class V1(unittest.TestCase):
         self.assertRaises(ValueError,self.ui,'agent',data=dict(p,role='篡改'),old=dict(p,role='舊資料'))
     def test_backup_restore(self):
         self.runjob(self.start())
+        e.deliver(self.db,self.u,lambda *a:200)
         src=vault.snapshot()
         digest=k.export(self.db)
         with tempfile.TemporaryDirectory() as td,patch.object(k,'DB',Path(td)),patch.object(k,'FILE',Path(td)/'kairos.db'),patch.object(roster,'DIR',Path(td)/'config'/'agents'),patch('builtins.input',return_value='RESTORE'):

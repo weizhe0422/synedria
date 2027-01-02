@@ -139,6 +139,7 @@ def ask(step,history,model,final):
             raise ModelError('Claude JSON 格式異常，字數 '+str(len(text)),'format',r.returncode,len(prompt),len(text)) from None
         require(isinstance(data,dict) and data.get('is_error') is False,'Claude 回傳錯誤或缺少 is_error，請在本機檢查登入及額度')
         require(isinstance(data.get('result'),str),'Claude 缺少 result 文字')
+        __import__('observatory').provider_counts(data,True)
         text=strip_ansi(data['result'])
     if r.returncode or not text or (not final and len(text)>6000):
         # Do not echo stderr: some CLI builds include prompts and account details.

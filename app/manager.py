@@ -121,7 +121,7 @@ def stop():
             (AGENTS/(LABEL+name+'.plist')).unlink(missing_ok=True)
     print('已停止本版管理的服務，外部服務未動。')
 def status():
-    print('Synedria Community Edition v1.0.0-beta.6 · Room 8790', 'PASS' if roomok() else '不可讀','· LINE 8787','LISTEN' if port(8787) else '未監聽')
+    print('Synedria Community Edition v1.0.0-beta.7 · Room 8790', 'PASS' if roomok() else '不可讀','· LINE 8787','LISTEN' if port(8787) else '未監聽')
     for name in SERVICES:
         path=AGENTS/(LABEL+name+'.plist')
         mode=''
@@ -147,6 +147,7 @@ def recover(sid):
         need(row,'僅能恢復本人 unknown 任務。中斷後請先啟動真實服務以標記任務。')
         topic,raw=row
         data=json.loads(raw)
+        need(not data.get('blocked'),'已阻擋，請在 Studio 結案')
         need('shared_ids' in data['cfg'],'舊版本任務請以原版本檢視，勿自動重送')
         print(sid,k.clean(topic),data['status'],roster.details(data['cfg']))
         cur=k.current(c,sid)

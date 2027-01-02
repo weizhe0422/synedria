@@ -1,3 +1,17 @@
+# Community Edition acceptance
+
+The current series is a prerelease. For each tag, run `./scripts/check.sh` and `./scripts/test_install.sh` from a clean checkout with Python 3.11–3.13, Node, cryptography and discord.py 2.7.1. Inspect macOS, Ubuntu and container jobs on [Actions](https://github.com/weizhe0422/synedria/actions). A cancelled job is inconclusive.
+
+## Beta 7 · reproducible fault cases
+
+- Revoke a queued strategy before calls. Block without charging, reject recovery and allow owner closure with a fresh revision. Reject stale confirmations, other identities, active jobs and duplicates.
+- Simulate a provider timeout. Keep the attempt and diagnostic category. Preserve the partial transcript when closing. Never infer delivery or fee status from a timeout.
+- Reject outstanding jobs and pending notifications at snapshot and restore. Inject failed rehearsals and preserve the last good snapshot. Release the chair lock before restoring the private copy.
+- Report usage coverage and a single human assessment per completed strategy comparison. Record competing changes. These are observations with selection bias.
+- Keep real API billing, Discord delivery, Mac-to-Mac cutover, longitudinal results and 72-hour availability as separate field checks.
+
+## Historical notes
+
 # 2.4.0 release checks
 
 Run ./scripts/check.sh and ./scripts/test_install.sh from a committed checkout. Include cryptography for encrypted snapshot and Discord tests. Use the Actions run for the exact commit to check macOS, Ubuntu and Docker status.

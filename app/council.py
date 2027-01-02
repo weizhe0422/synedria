@@ -85,6 +85,7 @@ def call(db,cfg,h,i,info,invoke,retry=False,delegate=None):
     import observatory
     row.update(context=observatory.capture(info,cfg),started=int(time.time()))
     observatory.usage.set(None)
+    observatory.charge.set(None)
     cfg['trace'][str(i)]=row
     checkpoint(db,cfg,seq)
     t=time.monotonic()
@@ -93,6 +94,7 @@ def call(db,cfg,h,i,info,invoke,retry=False,delegate=None):
         reliability.failed(row,exc,int((time.monotonic()-t)*1000))
         checkpoint(db,cfg,seq)
         raise
+    if observatory.charge.get() is not None:row['cost_usd']=observatory.charge.get()
     if observatory.usage.get():row['usage']=observatory.usage.get()
     row.update(state='saved',body=body,chars=len(body),elapsed_ms=int((time.monotonic()-t)*1000))
     checkpoint(db,cfg,seq)

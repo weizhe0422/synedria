@@ -4,6 +4,7 @@ import time
 import secrets
 import council
 import insights
+import observatory
 import kairos046 as k
 import knowledge
 import research
@@ -33,6 +34,16 @@ def library(c, project, owner):
         row = rows.setdefault(event['key'], dict(source=sid, history=[]))
         row.update(event)
         row['history'].append(dict(state=event['state'], at=event['at']))
+    if rows:
+        sql="""select result from jobs where project=? and identity_id=? and mode='line46'
+               and state='done' and instr(result,'"replay_grade"')>0"""
+        for raw, in c.execute(sql,(project,owner)):
+            score=json.loads(raw).get('replay_grade')
+            if score and score['key'] in rows:
+                counts=rows[score['key']].setdefault('ratings',dict(n=0,better=0,tie=0,worse=0,inconclusive=0,mixed=0))
+                counts[score['rating']]+=1
+                counts['n']+=1
+                counts['mixed']+=int(bool(score['other_changes']))
     return sorted(rows.values(), key=lambda r: -r['at'])
 
 
@@ -80,7 +91,17 @@ def reflection(c, project, owner, sid):
         suggest('uncertainty', '本場未附研究摘錄', [len(turns)])
     if not any(x.get('kind')=='outcome' for x in report['entries']):
         suggest('test', '決策報告尚未回填結果', [len(turns)])
-    return dict(findings=findings, review=len(review), gaps=len(gaps), mismatch=len(mismatch),
+    _,data,_,_=session.load(c,project,owner,sid)
+    conditions=dict(models=[s['agent'] for s in cfg['steps']],mode=cfg.get('style'),
+                    language=cfg.get('output_language'),version=cfg.get('runtime',{}).get('version'),
+                    memory=[cfg.get('memory_hash'),cfg.get('memory_budget')],
+                    sources=cfg.get('research',[]),parallel=cfg.get('parallel',1),
+                    notes=[(x['start'],x['text']) for x in data.get('live',{}).get('notes',[])],
+                    interventions=[(t['step'],t.get('delegate'),t.get('skipped')) for t in turns if t.get('delegate') or t.get('skipped')],
+                    strategy=cfg.get('strategy'))
+    return dict(conditions={key:knowledge.digest(value) for key,value in conditions.items()},
+                metering=observatory.metering(trace),grade=data.get('replay_grade'),
+                findings=findings, review=len(review), gaps=len(gaps), mismatch=len(mismatch),
                 sources=len(report['sources']), answer=turns[-1]['text'], topic=report['topic'],
                 version=cfg.get('runtime',{}).get('version'), strategy=cfg.get('strategy'),
                 replay=cfg.get('replay_of'), eligible=eligible(cfg), roster=cfg['roster'],
@@ -92,7 +113,27 @@ def view(c, project, owner, sid):
     result = reflection(c, project, owner, sid)
     if result['replay']:
         result['original'] = reflection(c, project, owner, result['replay'])
+        result['changes']=[name for name,v in result['conditions'].items() if v!=result['original']['conditions'][name]]
+        del result['original']['conditions']
+    del result['conditions']
     return result
+
+
+def grade(c,project,owner,x):
+    with transaction(c):
+        sid=x['id']
+        state,data,_,_=session.load(c,project,owner,sid)
+        need(state=='done' and 'replay_grade' not in data,'請重新整理，僅限已完成且未評分的重演')
+        result=view(c,project,owner,sid)
+        need(result['replay'] and result['strategy'] and 'strategy' in result['changes'],'請比較使用不同策略的重演')
+        rating=x.get('rating')
+        note=k.clean(str(x.get('note') or '')).strip()
+        need(rating in ('better','tie','worse','inconclusive') and 0<len(note)<=400
+             and not observatory.secret.search(note),'請填寫評分與 1–400 字不含密鑰的依據')
+        data['replay_grade']=dict(key=result['strategy']['key'],rating=rating,note=note,actor=owner,
+                                 at=int(time.time()),other_changes=[a for a in result['changes'] if a!='strategy'])
+        c.execute("update jobs set result=? where id=?",(json.dumps(data,ensure_ascii=False),sid))
+        return data['replay_grade']
 
 
 def record(c, project, owner, x):

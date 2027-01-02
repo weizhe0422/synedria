@@ -1,4 +1,4 @@
-# Research Agent · CE v1.0.0-beta.6
+# Research Agent · CE v1.0.0-beta.7
 
 ## Public GitHub files
 

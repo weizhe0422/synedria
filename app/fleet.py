@@ -38,12 +38,13 @@ def wave(cfg, start):
 
 def _run(invoke):
     observatory.usage.set(None)
+    observatory.charge.set(None)
     tick = time.monotonic()
     try:body = invoke()
     except Exception as exc:
-        return exc,int((time.monotonic()-tick)*1000),None
+        return exc,int((time.monotonic()-tick)*1000),None,None
     need(isinstance(body, str) and body.strip(), 'Empty seat response')
-    return body, int((time.monotonic()-tick)*1000), observatory.usage.get()
+    return body, int((time.monotonic()-tick)*1000), observatory.usage.get(), observatory.charge.get()
 
 
 import reliability
@@ -75,13 +76,14 @@ def collect(db, cfg, seq, calls, retry):
             row = trace[pending[future]]
             try:
                 elapsed=0
-                body, elapsed, usage = future.result()
+                body, elapsed, usage, price = future.result()
                 if isinstance(body,Exception):raise body
             except Exception as exc:
                 failures.append(exc)
                 reliability.failed(row,exc,elapsed)
             else:
                 row.update(state='saved',body=body,chars=len(body),elapsed_ms=elapsed)
+                if price is not None:row['cost_usd']=price
                 if usage:
                     row['usage'] = usage
             council.checkpoint(db,cfg,seq)
@@ -108,7 +110,7 @@ def board(c, project, owner):
                 status='unknown'
             seats.append(dict(name=s['who'],task=s['label'],state=status,
                               ms=t.get('elapsed_ms'),started=t.get('started'),attempts=t.get('attempts',0)))
-        jobs.append(dict(num=f'K{num:03}',id=sid,state=state,paused=data.get('live',{}).get('paused',False),
+        jobs.append(dict(num=f'K{num:03}',id=sid,state=reliability.display_state(state,data),paused=data.get('live',{}).get('paused',False),
                          width=cfg.get('parallel',1),seats=seats))
     last = next((j for j in jobs if j['state']=='done'),None)
     if last:

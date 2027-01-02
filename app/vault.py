@@ -14,21 +14,52 @@ def inspect(path):
     return meta
 def ready(c):
     need(not c.execute("select 1 from jobs where state='calling' or (state='queued' and mode!='draft46')").fetchone(),'仍有工作，請先排空')
+    need(not c.execute("select 1 from jobs where mode='line46' and state not in ('done','cancelled')").fetchone(),'請先在議會營運核對未完成任務，恢復或結案')
+    need(not c.execute("select 1 from outbox o join jobs j on j.id=o.job where j.mode='line46' and o.state='pending'").fetchone(),'Drain notifications before migrating')
+
+
+def rehearse(src,project):
+    """Exercise the actual CLI restore in a throwaway, offline workspace."""
+    import subprocess,sys
+    src=Path(src).resolve()
+    meta=inspect(src)
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp)/'drill'
+        proc=subprocess.run([sys.executable,'-B',str(Path(__file__).with_name('main.py').resolve()),
+                             'restore',str(src),'--project',project],text=True,input='RESTORE\n',
+                            capture_output=True,timeout=180,
+                            env=dict(HOME=tmp,KAIROS_HOME=str(root),SYNEDRIA_HOME=str(root),PATH=os.defpath,
+                                     PYTHONUTF8='1'))
+        need(proc.returncode==0 and (root/'project').read_text()==project and
+             k.inspect_copy(root/'database/kairos.db')==meta['digest'] and
+             roster.read(root/'config/agents')==roster.read(src/'agents'),'還原演練失敗，請核對專案、未結任務及通知')
+    return dict(status='REHEARSAL PASS',schema=meta['schema'],meetings=meta['meetings'],digest=meta['digest'])
+
+
+def rehearsed(path):
+    try:return json.loads((path/'manifest.json').read_text()).get('rehearsed')
+    except (OSError,ValueError,AttributeError):return None
+
+
 def snapshot(auto=False):
     out=folder()
     out.mkdir(mode=0o700,parents=True,exist_ok=True)
-    with line.lock('.chair.lock'),e.db() as c,tempfile.TemporaryDirectory(dir=out) as t:
+    with line.lock('.snapshot.lock'),tempfile.TemporaryDirectory(dir=out) as t:
         p=Path(t)/'snapshot'
         (p/'agents').mkdir(parents=True)
-        with contextlib.closing(sqlite3.connect(p/'kairos.db')) as target:
-            c.backup(target)
-            ready(target)
-            sig=k.verify(target)
-            version=target.execute("pragma user_version").fetchone()[0]
-            counts=target.execute('select count(*) from meetings').fetchone()[0]
-        people=roster.read()
-        for n,v in people.items():(p/'agents'/(n+'.json')).write_text(e.dump(v))
-        meta=dict(schema=version,digest=sig,meetings=counts,created=int(time.time()),agents=sha(json.dumps(people,sort_keys=True).encode()))
+        with line.lock('.chair.lock'),e.db() as c:
+            with contextlib.closing(sqlite3.connect(p/'kairos.db')) as target:
+                c.backup(target)
+                ready(target)
+                sig=k.verify(target)
+                version=target.execute("pragma user_version").fetchone()[0]
+                counts=target.execute('select count(*) from meetings').fetchone()[0]
+            people=roster.read()
+            for n,v in people.items():(p/'agents'/(n+'.json')).write_text(e.dump(v))
+            meta=dict(schema=version,digest=sig,meetings=counts,created=int(time.time()),agents=sha(json.dumps(people,sort_keys=True).encode()))
+            (p/'manifest.json').write_text(e.dump(meta))
+        rehearse(p,e.P)
+        meta['rehearsed']=int(time.time())
         (p/'manifest.json').write_text(e.dump(meta))
         inspect(p)
         dest=out/(('auto-' if auto else 'manual-')+str(time.time_ns()))
@@ -49,7 +80,9 @@ def scheduled(stop):
 def restore(src):
     src=Path(src).expanduser().resolve()
     meta=inspect(src)
-    print('核對備份',meta,'此快照可能落後現行決策。還原後請至 Studio 核對時間，確認前會議自動記憶注入暫停。')
+    with contextlib.closing(sqlite3.connect((src/'kairos.db').as_uri()+'?mode=ro',uri=True)) as check:
+        ready(check)
+    print('核對備份' ,meta,'此快照可能落後現行決策。還原後請至 Studio 核對時間，確認前會議自動記憶注入暫停。')
     need(input('空白目標還原，輸入 RESTORE > ')=='RESTORE','取消')
     k.DB.mkdir(parents=True,exist_ok=True)
     roster.DIR.parent.mkdir(parents=True,exist_ok=True)

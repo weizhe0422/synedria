@@ -5,25 +5,58 @@ import time
 import runtime
 from gateway040 import need, transaction
 
+class Blocked(ValueError):
+    """Local policy prevents resubmission. Never replay the original approval."""
+
+
+def display_state(state, data):
+    # Keep the Schema 5/6 SQL constraint and old restore gates intact.
+    return 'blocked' if state=='unknown' and data.get('blocked') else state
+
+
+def close_job(c, project, owner, request):
+    """Owner acknowledges the possibility of external costs. No calls or deletes."""
+    with transaction(c):
+        sid=request['id']
+        view=inspect(c,project,owner,sid)
+        need(view['state'] in ('unknown','blocked','queued') and request.get('confirm') is True
+             and view['revision']==request.get('revision'), '請重新核對任務進度並確認結案')
+        raw=c.execute('select result from jobs where id=?',(sid,)).fetchone()[0]
+        data=json.loads(raw)
+        data['closure']=dict(previous=view['state'], reason=data['status'],
+                             actor=owner, at=int(time.time()), revision=view['revision'])
+        data['status']='已人工結案 · 未重送，舊呼叫仍可能計費'
+        data.pop('resolution',None)
+        need(c.execute("""update jobs set state='cancelled',result=? where id=? and project=?
+                      and identity_id=? and state in ('unknown','queued')""",
+                       (json.dumps(data,ensure_ascii=False),sid,project,owner)).rowcount==1,'任務已變動')
+        c.execute("update call_intent set state='done' where job=?",(sid,))
+        return data['closure']
+
+
 class ModelError(ValueError):
     def __init__(self, message, category, code, inputs, outputs):
         super().__init__(message)
         self.diagnostic=dict(category=category,exit_code=code,input_chars=inputs,output_chars=outputs)
 
 def failed(row, exc, elapsed):
+    category=('timeout' if isinstance(exc,TimeoutError) else
+              'missing-cli' if isinstance(exc,FileNotFoundError) else
+              'access' if isinstance(exc,PermissionError) else
+              'network' if isinstance(exc,ConnectionError) else 'unclassified')
     row.update(state='unknown',error=type(exc).__name__,elapsed_ms=elapsed,
-               diagnostic=exc.diagnostic if isinstance(exc,ModelError) else dict(category='unclassified'))
+               diagnostic=exc.diagnostic if isinstance(exc,ModelError) else dict(category=category))
 
 def prior(old):
     if not old:return []
     return old.get('previous',[])+[{k:old[k] for k in
-            ('attempts','started','elapsed_ms','diagnostic','error','delegate','state') if k in old}]
+            ('attempts','started','elapsed_ms','diagnostic','error','delegate','state','usage','cost_usd') if k in old}]
 
 def compatible(cfg):
     expected=cfg.get('runtime')
     now=runtime.service()
-    return expected==now or (now['version']=='1.0.0-beta.6' and
-        expected in [dict(now,version=v) for v in ('1.0.0-beta.4','1.0.0-beta.4.1','1.0.0-beta.5')] and cfg.get('edition')==43)
+    return expected==now or (now['version']=='1.0.0-beta.7' and
+        expected in [dict(now,version=v) for v in ('1.0.0-beta.4','1.0.0-beta.4.1','1.0.0-beta.5','1.0.0-beta.6')] and cfg.get('edition')==43)
 
 def inspect(c, project, owner, sid):
     job=c.execute("""select state,result,topic from jobs where project=? and identity_id=?
@@ -31,6 +64,7 @@ def inspect(c, project, owner, sid):
     need(job,'找不到本人的任務')
     state,raw,topic=job
     data=json.loads(raw)
+    state=display_state(state,data)
     run=c.execute('select spec from runs where first_seq=(select min(seq) from lab_v1 where sid=?)',(sid,)).fetchone()
     cfg=json.loads(run[0]) if run else data.get('cfg',{})
     trace=cfg.get('trace',{})
@@ -41,7 +75,7 @@ def inspect(c, project, owner, sid):
         if first is None and t.get('state') not in ('recorded','saved'):
             first=i
         row={k:t[k] for k in ('attempts','state','elapsed_ms','started','diagnostic','error','chars',
-                               'delegate','skipped','previous') if k in t}
+                               'delegate','skipped','previous','usage','cost_usd') if k in t}
         ctx=t.get('context',{})
         row.update(name=s['who'],task=s['label'],memory=ctx.get('memory'),research=ctx.get('research'),
                    evidence=ctx.get('evidence'),messages=ctx.get('messages'))
@@ -60,7 +94,7 @@ def inspect(c, project, owner, sid):
                 choices.extend('replace:'+n for n in cfg['roster'] if n!=seat['name'])
     revision=hashlib.sha256(json.dumps([state,raw,run],ensure_ascii=False).encode()).hexdigest()
     return dict(id=sid,state=state,topic=topic,seats=seats,index=first,choices=choices,
-                revision=revision,reason=data.get('status',''),sources=cfg.get('research',[]))
+                revision=revision,closure=data.get('closure'),reason=data.get('status',''),sources=cfg.get('research',[]))
 
 def enqueue(c,project,owner,x):
     with transaction(c):
